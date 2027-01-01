@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="haven">
+  <title>سامانه قیمت‌دهی سریع ال‌سی‌دی</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Haven) */
+      --background: #f5f6f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #e3ebe2;
+      --surface-container-high: #dbe2dd;
+
+      /* Ink */
+      --on-surface: #23272a;
+      --on-surface-variant: #5c6468;
+
+      /* Rules */
+      --outline: #c9d0cc;
+      --outline-variant: #dde2df;
+
+      /* Accents */
+      --primary: #3c5a6e;
+      --on-primary: #ffffff;
+      --primary-hover: #2f4859;
+      --primary-container: #e2e9ee;
+      --on-primary-container: #2a4152;
+      --secondary: #4f6b53;
+      --tertiary: #5f7c63;
+      --error: #a63d32;
+      --error-container: #f8ebe9;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #4f6b53;
+      --warning: #9a6b32;
+      --warning-container: #f6efe4;
+      --focus: #3c5a6e;
+      --focus-ring: rgba(60, 90, 110, 0.25);
+
+      /* Fonts */
+      --font-headline: 'Vazirmatn', 'Outfit', sans-serif;
+      --font-body: 'Vazirmatn', 'Outfit', sans-serif;
+      --font-label: 'Vazirmatn', 'IBM Plex Mono', monospace;
+      --font-mono: 'IBM Plex Mono', 'Vazirmatn', monospace;
+
+      /* Shape */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-control: 1px solid var(--outline);
+      --elevation: none;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.78rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .brand-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 300;
+      margin: 0;
+      letter-spacing: 0;
+      color: var(--on-surface);
+    }
+    .brand-title strong {
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    /* Typography */
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .headline strong { font-weight: 600; }
+
+    .display-title {
+      font-size: var(--display-size);
+    }
+
+    .section-title {
+      font-size: var(--headline-size);
+    }
+
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .caption-sage {
+      font-weight: 500;
+      color: var(--secondary);
+      font-size: 0.92rem;
+      margin-top: var(--space-xs);
+    }
+
+    /* Hairline Panel */
+    .panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--elevation);
+      padding: var(--space-lg);
+    }
+
+    .panel-compact {
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    /* Tags & Pills */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--surface-container);
+      color: var(--secondary);
+      border-radius: var(--rounded-full);
+      padding: 0.25rem 0.75rem;
+      font-size: var(--label-size);
+      font-weight: 500;
+      border: 0;
+      white-space: nowrap;
+    }
+
+    .tag-slate {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .tag-warn {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+
+    .tag-error {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.55rem 1.15rem;
+      border-radius: var(--rounded);
+      font-weight: 500;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: var(--hairline-control);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding-inline: 0.75rem;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--primary-container);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.84rem;
+    }
+
+    /* Inputs */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .input-control, .textarea-control {
+      width: 100%;
+      background: var(--surface-container-low);
+      border: var(--hairline-control);
+      border-radius: var(--rounded);
+      padding: 0.65rem 0.85rem;
+      color: var(--on-surface);
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .input-control {
+      min-height: 44px;
+    }
+
+    .input-control:focus, .textarea-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .input-mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .textarea-control {
+      min-height: 240px;
+      resize: vertical;
+      line-height: 1.7;
+    }
+
+    .textarea-code {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      direction: ltr;
+      text-align: left;
+    }
+
+    /* Auth / Role Gate */
+    .auth-shell {
+      max-width: 880px;
+      margin: var(--space-xl) auto;
+      display: grid;
+      gap: var(--space-xl);
+    }
+
+    .auth-intro {
+      text-align: right;
+    }
+
+    .auth-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .auth-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-lg);
+      transition: border-color var(--dur-short) var(--ease-out);
+    }
+
+    .auth-card:hover {
+      border-color: var(--primary);
+    }
+
+    .auth-card-head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .auth-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--rounded);
+      background: var(--primary-container);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-icon-box.sage {
+      background: var(--surface-container);
+      color: var(--secondary);
+    }
+
+    /* Stepper / Workflow Layout (Admin) */
+    .workflow-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--primary);
+      background: var(--primary-container);
+      padding: 0.15rem 0.55rem;
+      border-radius: var(--rounded);
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1.5px dashed var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg) var(--space-md);
+      text-align: center;
+      background: var(--background);
+      cursor: pointer;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .dropzone:hover, .dropzone.is-dragover {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+
+    .dropzone-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      margin-top: var(--space-xs);
+    }
+
+    /* Exchange Rates Grid */
+    .rates-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .rate-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+      flex-wrap: wrap;
+    }
+
+    /* Quote Workspace (2 Columns: Input & Output) */
+    .quote-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .workspace-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      background: var(--background);
+      border: var(--hairline-control);
+      border-radius: var(--rounded-full);
+      padding: 0.3rem 0.75rem;
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      min-height: 32px;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .chip-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Output Box */
+    .output-surface {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      min-height: 240px;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      line-height: 1.8;
+      direction: ltr;
+      text-align: left;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      overflow-y: auto;
+      max-height: 440px;
+    }
+
+    .output-empty {
+      color: var(--on-surface-variant);
+      font-family: var(--font-body);
+      direction: rtl;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 200px;
+      gap: var(--space-xs);
+    }
+
+    .output-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    /* Inline status message */
+    .inline-msg {
+      font-size: 0.85rem;
+      color: var(--secondary);
+      min-height: 1.3em;
+    }
+    .inline-msg.is-error {
+      color: var(--error);
+    }
+
+    /* Admin Collapsible Audit & Inventory */
+    .section-divide {
+      border-top: var(--hairline);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-sm);
+    }
+
+    .drawer-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: transparent;
+      border: 0;
+      padding: var(--space-xs) 0;
+      cursor: pointer;
+      text-align: right;
+    }
+
+    /* Tables (Haven: no vertical lines, hairlines between rows) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: var(--space-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      text-align: right;
+      padding: 0.65rem 0.75rem;
+      border-bottom: var(--hairline-control);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: var(--hairline);
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: var(--surface-container-high);
+    }
+
+    .num-cell {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .stock-toggle-input {
+      width: 72px;
+      min-height: 34px;
+      padding: 0.25rem 0.45rem;
+      border: var(--hairline-control);
+      border-radius: var(--rounded);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      text-align: center;
+      background: var(--surface-container-low);
+    }
+
+    /* Paste Inventory Box */
+    .paste-box {
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Inventory Search Bar */
+    .inv-toolbar {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+      margin-top: var(--space-md);
+    }
+
+    .inv-toolbar .field-group {
+      flex: 1 1 240px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Container Queries */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 440px) {
+      .rates-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Responsive Breakpoint */
+    @media (max-width: 860px) {
+      .workflow-top { grid-template-columns: 1fr; }
+      .quote-workspace { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .panel { padding: var(--space-md); }
+      .topbar { align-items: flex-start; }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Top Navigation / Status Header -->
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="brand-title">سامانه قیمت‌دهی <strong>ال‌سی‌دی</strong></h1>
+        <span id="role-badge" class="tag hidden"></span>
+      </div>
+      <div class="topbar-actions" id="topbar-actions">
+        <button type="button" id="btn-switch-to-customer" class="btn btn-secondary btn-sm hidden" onclick="switchToCustomerMode()">
+          <i data-lucide="user" aria-hidden="true" width="16" height="16"></i>
+          نمای مشتری
+        </button>
+        <button type="button" id="btn-switch-to-admin" class="btn btn-secondary btn-sm hidden" onclick="openAdminGate()">
+          <i data-lucide="lock" aria-hidden="true" width="16" height="16"></i>
+          ورود همکاران
+        </button>
+        <button type="button" id="btn-logout" class="btn btn-ghost btn-sm hidden" onclick="logoutRole()">
+          <i data-lucide="log-out" aria-hidden="true" width="16" height="16"></i>
+          تغییر حساب
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: Role & Auth Gate -->
+    <main id="view-auth" class="auth-shell">
+      <div class="auth-intro">
+        <h2 class="headline display-title">ورود به <strong>میز کار قیمت‌دهی</strong></h2>
+        <p class="caption-sage">مشتریان فقط لیست قیمت اقلام موجود را دریافت می‌کنند و به اطلاعات انبار، نرخ ارز و حاشیه سود دسترسی ندارند.</p>
+      </div>
+
+      <div class="auth-cards">
+        <!-- Customer Card -->
+        <section class="panel auth-card">
+          <div class="auth-card-head">
+            <div class="auth-icon-box sage">
+              <i data-lucide="list-checks" aria-hidden="true" width="20" height="20"></i>
+            </div>
+            <h3 class="headline section-title">ورود <strong>مشتری</strong></h3>
+            <p class="label" style="font-size: 0.9rem; line-height: 1.6;">
+              ارسال لیست مدل‌های درخواستی و دریافت فوری قیمت روز اقلام موجود (بدون دسترسی به آمار انبار و نرخ ارز).
+            </p>
+          </div>
+          <div>
+            <button type="button" class="btn btn-secondary" style="width: 100%;" onclick="enterCustomerPortal()">
+              <i data-lucide="arrow-left" aria-hidden="true" width="16" height="16"></i>
+              ورود به پنل استعلام مشتری
+            </button>
+          </div>
+        </section>
+
+        <!-- Admin Card -->
+        <section class="panel auth-card">
+          <div class="auth-card-head">
+            <div class="auth-icon-box">
+              <i data-lucide="shield-check" aria-hidden="true" width="20" height="20"></i>
+            </div>
+            <h3 class="headline section-title">ورود <strong>همکاران (ادمین)</strong></h3>
+            <p class="label" style="font-size: 0.9rem; line-height: 1.6;">
+              بارگذاری فایل انبار، ثبت نرخ روز درهم و یوان، مدیریت موجودی و قیمت‌دهی فوری به لیست مشتریان.
+            </p>
+          </div>
+          <form onsubmit="handleAdminLogin(event)" style="display: grid; gap: var(--space-sm);">
+            <div class="field-group">
+              <label for="admin-pin-input" class="label">رمز عبور همکاران (رمز پیش‌فرض: <bdi dir="ltr">1234</bdi>)</label>
+              <input type="password" id="admin-pin-input" class="input-control input-mono" autocomplete="current-password" placeholder="••••">
+            </div>
+            <div id="auth-error-msg" class="inline-msg is-error" aria-live="polite"></div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              <i data-lucide="unlock" aria-hidden="true" width="16" height="16"></i>
+              ورود به پنل مدیریت
+            </button>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <!-- VIEW 2: Admin Workspace (Colleagues 3-Step Workflow) -->
+    <main id="view-admin" class="hidden" style="display: grid; gap: var(--space-lg);">
+      <!-- Steps 1 & 2 Side by Side -->
+      <div class="workflow-top">
+        <!-- Step 1: Inventory Upload / Drag & Drop -->
+        <section class="panel">
+          <div class="step-header">
+            <div>
+              <span class="step-num">گام ۱</span>
+              <h2 class="headline section-title" style="margin-top: var(--space-xs);">خروجی <strong>موجودی انبار</strong></h2>
+            </div>
+            <span id="inv-summary-tag" class="tag">در حال بارگذاری…</span>
+          </div>
+
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="فایل انبار را بکشید و رها کنید یا کلیک کنید" onclick="triggerFileInput()" onkeydown="handleDropzoneKey(event)">
+            <i data-lucide="upload-cloud" aria-hidden="true" width="24" height="24" style="color: var(--primary);"></i>
+            <div style="font-weight: 500;">فایل خروجی انبار را اینجا بکشید و رها کنید</div>
+            <div class="label">پشتیبانی از CSV، TSV یا فایل متنی (مدل، موجودی، قیمت)</div>
+            <input type="file" id="inv-file-input" class="hidden" accept=".csv,.tsv,.txt" onchange="handleInventoryFile(this.files)">
+            <div class="dropzone-actions" onclick="event.stopPropagation()">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="triggerFileInput()">انتخاب فایل</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="togglePasteInventory()">چسباندن مستقیم متن جدول</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="downloadSampleCsv()">نمونه CSV</button>
+            </div>
+          </div>
+
+          <div id="inv-upload-status" class="inline-msg" style="margin-top: var(--space-sm);" aria-live="polite"></div>
+
+          <!-- Optional Direct Paste Drawer -->
+          <div id="paste-inv-drawer" class="paste-box hidden">
+            <div class="field-group">
+              <label for="inv-paste-textarea" class="label">متن جدول انبار را از اکسل یا PDF کپی و اینجا پیست کنید (ستون‌ها با Tab یا کاما جدا شوند)</label>
+              <textarea id="inv-paste-textarea" class="textarea-control textarea-code" style="min-height: 110px;" placeholder="a51 ic small wf, 12, 4785&#10;11 max gx new, 5, 6243"></textarea>
+            </div>
+            <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="importPastedInventory()">اعمال موجودی چسبانده‌شده</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="togglePasteInventory()">بستن</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2: Daily RMB & AED Exchange Rates -->
+        <section class="panel card-wrapper">
+          <div class="step-header">
+            <div>
+              <span class="step-num">گام ۲</span>
+              <h2 class="headline section-title" style="margin-top: var(--space-xs);">نرخ روز <strong>درهم و یوان</strong></h2>
+            </div>
+            <span id="rates-status-tag" class="tag tag-slate">نرخ مرجع فایل</span>
+          </div>
+
+          <div class="rates-grid">
+            <div class="field-group">
+              <label for="input-rmb-rate" class="label">نرخ یوان (RMB)</label>
+              <input type="number" id="input-rmb-rate" class="input-control input-mono" step="0.1" min="1" oninput="onExchangeRateChange()">
+            </div>
+            <div class="field-group">
+              <label for="input-aed-rate" class="label">نرخ درهم (AED)</label>
+              <input type="number" id="input-aed-rate" class="input-control input-mono" step="0.1" min="1" oninput="onExchangeRateChange()">
+            </div>
+          </div>
+
+          <div class="rate-meta">
+            <div class="label" id="rate-delta-label">مبنای مرجع لیست قیمت: یوان <bdi dir="ltr">45.5</bdi> · درهم <bdi dir="ltr">81.5</bdi></div>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="resetRatesToBaseline()">بازگشت به نرخ پایه</button>
+          </div>
+
+          <!-- Admin PIN Change -->
+          <div class="section-divide" style="margin-top: var(--space-md); padding-top: var(--space-md); display: flex; align-items: end; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap;">
+            <div class="field-group" style="flex: 1 1 140px;">
+              <label for="new-admin-pin" class="label">تغییر رمز ورود همکاران</label>
+              <input type="text" id="new-admin-pin" class="input-control input-mono" style="min-height: 36px;" placeholder="رمز جدید">
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="saveNewAdminPin()">ثبت رمز جدید</button>
+            <span id="pin-save-msg" class="inline-msg"></span>
+          </div>
+        </section>
+      </div>
+
+      <!-- Step 3: Paste Customer List & Instant Output -->
+      <section class="panel">
+        <div class="step-header">
+          <div>
+            <span class="step-num">گام ۳</span>
+            <h2 class="headline section-title" style="margin-top: var(--space-xs);">قیمت‌دهی فوری <strong>لیست مشتری</strong></h2>
+          </div>
+          <div class="preset-row">
+            <span class="label" style="margin-left: var(--space-xs);">نمونه سریع:</span>
+            <button type="button" class="chip-btn" onclick="loadSampleQuery('admin', 'mixed')">لیست ترکیبی مشتری</button>
+            <button type="button" class="chip-btn" onclick="loadSampleQuery('admin', 'iphone')">مدل‌های آیفون</button>
+            <button type="button" class="chip-btn" onclick="loadSampleQuery('admin', 'xiaomi')">شیائومی و سامسونگ</button>
+            <button type="button" class="chip-btn" onclick="clearQuery('admin')">پاک کردن</button>
+          </div>
+        </div>
+
+        <div class="quote-workspace">
+          <!-- Input Column -->
+          <div class="workspace-col">
+            <div class="field-group">
+              <label for="admin-customer-list" class="label">لیست درخواستی مشتری را اینجا پیست کنید (هر مدل در یک خط)</label>
+              <textarea id="admin-customer-list" class="textarea-control textarea-code" oninput="runQuoteEngine('admin')" placeholder="a51 ic small wf&#10;11 max gx&#10;note 10s nf&#10;a30s oled&#10;nokia 105"></textarea>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm);">
+              <span id="admin-input-count" class="label">۰ سطر در لیست مشتری</span>
+              <span class="label">پشتیبانی از معادل‌ها: <bdi dir="ltr">wf/nf, sp, cg, cog, jk→fhd, ic/jc/ktx</bdi></span>
+            </div>
+          </div>
+
+          <!-- Output Column -->
+          <div class="workspace-col">
+            <div class="field-group">
+              <label class="label">خروجی نهایی قیمت (آماده ارسال به مشتری · رند به دهگان)</label>
+              <div id="admin-quote-output" class="output-surface" aria-live="polite">
+                <div class="output-empty">
+                  <span>لیست مشتری را در کادر سمت راست وارد کنید.</span>
+                  <span class="label">اقلام ناموجود به‌طور خودکار از خروجی حذف می‌شوند.</span>
+                </div>
+              </div>
+            </div>
+            <div class="output-footer">
+              <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+                <button type="button" id="btn-copy-admin" class="btn btn-primary" onclick="copyOutput('admin')">
+                  <i data-lucide="copy" aria-hidden="true" width="16" height="16"></i>
+                  کپی خروجی قیمت
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="exportOutputTxt('admin')">
+                  <i data-lucide="download" aria-hidden="true" width="16" height="16"></i>
+                  دانلود فایل متن
+                </button>
+              </div>
+              <span id="admin-output-count" class="tag">۰ قلم آماده ارسال</span>
+            </div>
+            <div id="admin-copy-msg" class="inline-msg" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- Admin-Only Diagnostic Log -->
+        <div class="section-divide">
+          <button type="button" class="drawer-toggle" onclick="toggleAuditDrawer()" aria-expanded="false" id="audit-drawer-btn">
+            <span class="headline" style="font-size: var(--subhead-size);">گزارش بررسی خط به خط و موارد حذف‌شده <strong>(فقط همکاران)</strong></span>
+            <span class="tag tag-slate" id="audit-summary-badge">مشاهده جزئیات</span>
+          </button>
+          <div id="audit-drawer-body" class="hidden">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>درخواست مشتری</th>
+                    <th>تطبیق در انبار</th>
+                    <th>وضعیت</th>
+                    <th>موجودی</th>
+                    <th>قیمت خام</th>
+                    <th>قیمت نهایی رندشده</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin-Only Inventory Manager Drawer -->
+      <section class="panel panel-compact">
+        <button type="button" class="drawer-toggle" onclick="toggleInventoryDrawer()" aria-expanded="false" id="inv-drawer-btn">
+          <span class="headline" style="font-size: var(--subhead-size);">جدول کامل انبار و قیمت‌گذاری پایه <strong>(مدیریت و ویرایش سریع موجودی)</strong></span>
+          <span class="tag" id="inv-drawer-toggle-label">باز کردن جدول</span>
+        </button>
+
+        <div id="inv-drawer-body" class="hidden">
+          <div class="inv-toolbar">
+            <div class="field-group">
+              <label for="inv-search-input" class="label">جستجوی مدل یا کیفیت</label>
+              <input type="text" id="inv-search-input" class="input-control" placeholder="مثلاً a51 یا note 13 یا 11 max…" oninput="renderInventoryTable()">
+            </div>
+            <div class="field-group" style="flex: 0 0 190px;">
+              <label for="inv-filter-stock" class="label">فیلتر موجودی</label>
+              <select id="inv-filter-stock" class="input-control" onchange="renderInventoryTable()">
+                <option value="all">همه اقلام</option>
+                <option value="instock">فقط موجود (بیش از صفر)</option>
+                <option value="out">فقط ناموجود (صفر)</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="resetCatalogToDefault(this)">بازنشانی انبار پیش‌فرض</button>
+          </div>
+
+          <div class="table-wrap" style="max-height: 420px; overflow-y: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>مدل و مشخصات</th>
+                  <th>دسته</th>
+                  <th>ارز پایه</th>
+                  <th>مبلغ پایه</th>
+                  <th>قیمت فروش محاسبه‌شده</th>
+                  <th>قیمت رندشده</th>
+                  <th>موجودی انبار</th>
+                </tr>
+              </thead>
+              <tbody id="inv-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 3: Customer Portal (Clean, Restricted, No Internal Data) -->
+    <main id="view-customer" class="hidden" style="display: grid; gap: var(--space-lg);">
+      <section class="panel">
+        <div class="step-header">
+          <div>
+            <h2 class="headline display-title">استعلام فوری <strong>قیمت ال‌سی‌دی</strong></h2>
+            <p class="caption-sage">لیست مدل‌های مورد نیاز خود را در کادر زیر وارد یا کپی کنید تا قیمت روز اقلام موجود بلافاصله نمایش داده شود.</p>
+          </div>
+          <div class="preset-row">
+            <span class="label" style="margin-left: var(--space-xs);">نمونه لیست:</span>
+            <button type="button" class="chip-btn" onclick="loadSampleQuery('customer', 'mixed')">لیست نمونه</button>
+            <button type="button" class="chip-btn" onclick="loadSampleQuery('customer', 'iphone')">مدل‌های آیفون</button>
+            <button type="button" class="chip-btn" onclick="clearQuery('customer')">پاک کردن</button>
+          </div>
+        </div>
+
+        <div class="quote-workspace">
+          <!-- Input -->
+          <div class="workspace-col">
+            <div class="field-group">
+              <label for="customer-list-input" class="label">لیست مدل‌های درخواستی (هر مدل در یک سطر)</label>
+              <textarea id="customer-list-input" class="textarea-control textarea-code" oninput="runQuoteEngine('customer')" placeholder="a51 ic small wf&#10;note 11 nf&#10;12 pro max cg&#10;a24 sp"></textarea>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm);">
+              <span id="customer-input-count" class="label">۰ سطر وارد شده</span>
+              <span class="label">فقط اقلام موجود در لیست خروجی نمایش داده می‌شوند</span>
+            </div>
+          </div>
+
+          <!-- Output -->
+          <div class="workspace-col">
+            <div class="field-group">
+              <label class="label">لیست قیمت اقلام موجود (تومان)</label>
+              <div id="customer-quote-output" class="output-surface" aria-live="polite">
+                <div class="output-empty">
+                  <span>لیست مدل‌های خود را وارد کنید.</span>
+                  <span class="label">قیمت‌ها به‌صورت خودکار و به‌روز محاسبه می‌شوند.</span>
+                </div>
+              </div>
+            </div>
+            <div class="output-footer">
+              <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+                <button type="button" id="btn-copy-customer" class="btn btn-primary" onclick="copyOutput('customer')">
+                  <i data-lucide="copy" aria-hidden="true" width="16" height="16"></i>
+                  کپی لیست قیمت
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="exportOutputTxt('customer')">
+                  <i data-lucide="download" aria-hidden="true" width="16" height="16"></i>
+                  دریافت فایل متنی
+                </button>
+              </div>
+              <span id="customer-output-count" class="tag">۰ قلم موجود</span>
+            </div>
+            <div id="customer-copy-msg" class="inline-msg" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & BASELINE DATA (Grounded in قیمت.pdf and Business Rules)
+    // =========================================================================
+    const BASE_RMB_RATE = 45.5;
+    const BASE_AED_RATE = 81.5;
+
+    // Built-in catalog grounded in قیمت.pdf + rule-referenced models
+    const DEFAULT_CATALOG = [
+      // Samsung Service Pack (RMB based)
+      { id: 'sp-a013', name: `a013 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 33, baseBuy: 1741.5, baseSell: 1916, stock: 12 },
+      { id: 'sp-a01f', name: `a01f sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 33, baseBuy: 1741.5, baseSell: 1916, stock: 9 },
+      { id: 'sp-a01f-wf', name: `a01 f wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 47, baseBuy: 2378.5, baseSell: 2616, stock: 5 },
+      { id: 'sp-a01m', name: `a01m sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 33, baseBuy: 1741.5, baseSell: 1916, stock: 7 },
+      { id: 'sp-a01m-wf', name: `a01m wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 47, baseBuy: 2378.5, baseSell: 2616, stock: 4 },
+      { id: 'sp-a022', name: `a022 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 34, baseBuy: 1787, baseSell: 1939, stock: 14 },
+      { id: 'sp-a022-wf', name: `a022 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 45, baseBuy: 2287.5, baseSell: 2562, stock: 6 },
+      { id: 'sp-a02s', name: `a02s/a03s/a035 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 32, baseBuy: 1696, baseSell: 1866, stock: 22 },
+      { id: 'sp-a02s-wf', name: `a02s wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 45.5, baseBuy: 2310.25, baseSell: 2587, stock: 10 },
+      { id: 'sp-a03s-wf', name: `a03s wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 45.5, baseBuy: 2310.25, baseSell: 2587, stock: 8 },
+      { id: 'sp-a032', name: `a032 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 33, baseBuy: 1741.5, baseSell: 1916, stock: 16 },
+      { id: 'sp-a032-wf', name: `a032 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 42, baseBuy: 2151, baseSell: 2474, stock: 7 },
+      { id: 'sp-a035-wf', name: `a035 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 45, baseBuy: 2287.5, baseSell: 2562, stock: 5 },
+      { id: 'sp-a042', name: `a042 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 32.5, baseBuy: 1718.75, baseSell: 1891, stock: 18 },
+      { id: 'sp-a042-wf', name: `a042 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 48.5, baseBuy: 2446.75, baseSell: 2691, stock: 4 },
+      { id: 'sp-a045', name: `a045 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 33, baseBuy: 1741.5, baseSell: 1916, stock: 11 },
+      { id: 'sp-a045-wf', name: `a045 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 49.5, baseBuy: 2492.25, baseSell: 2717, stock: 3 },
+      { id: 'sp-a047', name: `a047 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 33, baseBuy: 1741.5, baseSell: 1916, stock: 9 },
+      { id: 'sp-a047-wf', name: `a047 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 45.5, baseBuy: 2310.25, baseSell: 2587, stock: 6 },
+      { id: 'sp-a055', name: `a055 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 34, baseBuy: 1787, baseSell: 1966, stock: 24 },
+      { id: 'sp-a055-black', name: `a055 black sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 36.5, baseBuy: 1900.75, baseSell: 2034, stock: 8 },
+      { id: 'sp-a055-wf', name: `a055 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 44, baseBuy: 2242, baseSell: 2533, stock: 10 },
+      { id: 'sp-a057', name: `a057 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 38, baseBuy: 1969, baseSell: 2186, stock: 15 },
+      { id: 'sp-a057-black', name: `a057 black sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 41, baseBuy: 2105.5, baseSell: 2274, stock: 5 },
+      { id: 'sp-a057-wf', name: `a057 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 48, baseBuy: 2424, baseSell: 2739, stock: 7 },
+      { id: 'sp-a06', name: `a06/a065 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 34.5, baseBuy: 1809.75, baseSell: 1973, stock: 19 },
+      { id: 'sp-a06-wf', name: `a06 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 45, baseBuy: 2287.5, baseSell: 2562, stock: 8 },
+      { id: 'sp-a07', name: `a07 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 34, baseBuy: 1787, baseSell: 1966, stock: 10 },
+      { id: 'sp-a07-wf', name: `a07 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 45, baseBuy: 2287.5, baseSell: 2562, stock: 4 },
+      { id: 'sp-a10', name: `a10 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 31.5, baseBuy: 1673.25, baseSell: 1841, stock: 14 },
+      { id: 'sp-a10-wf', name: `a10 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 43.5, baseBuy: 2219.25, baseSell: 2486, stock: 5 },
+      { id: 'sp-a10s', name: `a10s sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 31.5, baseBuy: 1673.25, baseSell: 1841, stock: 11 },
+      { id: 'sp-a10s-wf', name: `a10s wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 43.5, baseBuy: 2219.25, baseSell: 2486, stock: 0 },
+      { id: 'sp-a11', name: `a11 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 36, baseBuy: 1878, baseSell: 1991, stock: 9 },
+      { id: 'sp-a11-wf', name: `a11 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 47, baseBuy: 2378.5, baseSell: 2664, stock: 3 },
+      { id: 'sp-a12', name: `a12 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 32.5, baseBuy: 1718.75, baseSell: 1891, stock: 27 },
+      { id: 'sp-a12-wf', name: `a12 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 43, baseBuy: 2196.5, baseSell: 2526, stock: 11 },
+      { id: 'sp-a127', name: `a127 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 34, baseBuy: 1787, baseSell: 1966, stock: 13 },
+      { id: 'sp-a127-wf', name: `a127 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 44, baseBuy: 2242, baseSell: 2578, stock: 5 },
+      { id: 'sp-a13', name: `a13/a135/a137 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 33.5, baseBuy: 1764.25, baseSell: 1941, stock: 20 },
+      { id: 'sp-a13-wf', name: `a13 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 43.5, baseBuy: 2219.25, baseSell: 2552, stock: 9 },
+      { id: 'excl-a135-new', name: `a135 new`, cat: `samsung sp`, cur: `RMB`, baseUnit: 33.5, baseBuy: 1764.25, baseSell: 1941, stock: 15, blocked: true },
+      { id: 'excl-a135-wf-new', name: `a135 wf new`, cat: `samsung sp`, cur: `RMB`, baseUnit: 43.5, baseBuy: 2219.25, baseSell: 2552, stock: 8, blocked: true },
+      { id: 'sp-a145', name: `a145 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 34.5, baseBuy: 1809.75, baseSell: 1991, stock: 16 },
+      { id: 'sp-a145-wf', name: `a145 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 44.5, baseBuy: 2264.75, baseSell: 2582, stock: 7 },
+      { id: 'sp-a146', name: `a146 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 34, baseBuy: 1787, baseSell: 1966, stock: 11 },
+      { id: 'sp-a146-wf', name: `a146 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 44, baseBuy: 2242, baseSell: 2578, stock: 4 },
+      { id: 'sp-a20s', name: `a20s sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 32.5, baseBuy: 1718.75, baseSell: 1891, stock: 8 },
+      { id: 'sp-a20s-wf', name: `a20s wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 45.5, baseBuy: 2310.25, baseSell: 2587, stock: 3 },
+      { id: 'sp-a21s', name: `a21s sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 34, baseBuy: 1787, baseSell: 1966, stock: 12 },
+      { id: 'sp-a21s-wf', name: `a21s wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 45, baseBuy: 2287.5, baseSell: 2631, stock: 6 },
+      { id: 'sp-a226', name: `a226 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 36, baseBuy: 1878, baseSell: 2047, stock: 5 },
+      { id: 'sp-a226-wf', name: `a226 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 49, baseBuy: 2469.5, baseSell: 2766, stock: 0 },
+      { id: 'sp-a235', name: `a235 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 34, baseBuy: 1787, baseSell: 1984, stock: 14 },
+      { id: 'sp-a235-wf', name: `a235 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 45, baseBuy: 2287.5, baseSell: 2585, stock: 6 },
+      { id: 'sp-a236', name: `a236 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 33, baseBuy: 1741.5, baseSell: 2003, stock: 7 },
+      { id: 'sp-a326', name: `a326 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 33, baseBuy: 1741.5, baseSell: 1916, stock: 4 },
+      { id: 'sp-a326-wf', name: `a326 wf sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 43.5, baseBuy: 2219.25, baseSell: 2552, stock: 2 },
+      { id: 'sp-a260', name: `a260/j260 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 30.5, baseBuy: 1627.75, baseSell: 1807, stock: 9 },
+      { id: 'sp-m20', name: `m20 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 33.5, baseBuy: 1764.25, baseSell: 1941, stock: 6 },
+      { id: 'sp-m127', name: `m127 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 35, baseBuy: 1832.5, baseSell: 1979, stock: 5 },
+      { id: 'sp-m336', name: `m336 sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 34, baseBuy: 1787, baseSell: 1966, stock: 4 },
+      { id: 'sp-j7p', name: `j7 prime sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 32, baseBuy: 1696, baseSell: 1883, stock: 7 },
+      { id: 'sp-j5p', name: `j5 prime sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 31, baseBuy: 1650.5, baseSell: 1849, stock: 8 },
+      { id: 'sp-j4p', name: `j4 plus/j6 plus sp`, cat: `samsung sp`, cur: `RMB`, baseUnit: 31.5, baseBuy: 1673.25, baseSell: 1841, stock: 10 },
+
+      // Samsung AMOLED / Service Pack Dubai (No-price SP exception items + priced items)
+      { id: 'amoled-a15', name: `a15 sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 0, baseBuy: 0, baseSell: 0, stock: 11, noPriceSp: true },
+      { id: 'amoled-a16', name: `a16 sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 0, baseBuy: 0, baseSell: 0, stock: 8, noPriceSp: true },
+      { id: 'amoled-a17', name: `a17 sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 0, baseBuy: 0, baseSell: 0, stock: 4, noPriceSp: true },
+      { id: 'amoled-a20', name: `a20 sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 0, baseBuy: 0, baseSell: 0, stock: 0, noPriceSp: true },
+      { id: 'amoled-a22', name: `a22 sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 0, baseBuy: 0, baseSell: 0, stock: 5, noPriceSp: true },
+      { id: 'amoled-a225-ass', name: `a225 ass`, cat: `samsung amoled`, cur: `AED`, baseUnit: 76, baseBuy: 6344, baseSell: 6661.2, stock: 6 },
+      { id: 'amoled-a24', name: `a24 sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 154, baseBuy: 12701, baseSell: 15876.25, stock: 9, noPriceSp: true },
+      { id: 'amoled-a25', name: `a25 sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 154, baseBuy: 12701, baseSell: 13463.06, stock: 7, noPriceSp: true },
+      { id: 'amoled-a26', name: `a26 sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 145, baseBuy: 11967.5, baseSell: 12565.875, stock: 5, noPriceSp: true },
+      { id: 'amoled-a30-cg', name: `a30 cg`, cat: `samsung amoled`, cur: `AED`, baseUnit: 141, baseBuy: 11641.5, baseSell: 12500, stock: 3, noPriceSp: true },
+      { id: 'amoled-a30-ass', name: `a30 ass`, cat: `samsung amoled`, cur: `AED`, baseUnit: 170, baseBuy: 14005, baseSell: 15125.4, stock: 4 },
+      { id: 'amoled-a30s', name: `a30s sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 0, baseBuy: 0, baseSell: 0, stock: 6, noPriceSp: true },
+      { id: 'amoled-a31', name: `a31 sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 146, baseBuy: 12049, baseSell: 12800, stock: 5, noPriceSp: true },
+      { id: 'amoled-a32', name: `a32 sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 190, baseBuy: 15635, baseSell: 16500, stock: 7, noPriceSp: true },
+      { id: 'amoled-a33', name: `a33 sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 215, baseBuy: 17672.5, baseSell: 18025.95, stock: 4, noPriceSp: true },
+      { id: 'amoled-a34', name: `a34 sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 190, baseBuy: 15635, baseSell: 16260.4, stock: 8, noPriceSp: true },
+      { id: 'amoled-a34-ass', name: `a34 ass`, cat: `samsung amoled`, cur: `AED`, baseUnit: 170, baseBuy: 14005, baseSell: 14565.2, stock: 5 },
+      { id: 'amoled-a35-ass', name: `a35 wf ass`, cat: `samsung amoled`, cur: `AED`, baseUnit: 164, baseBuy: 13516, baseSell: 14056.64, stock: 6, noPriceSp: true },
+      { id: 'amoled-a36-sp', name: `a36 sp wf`, cat: `samsung amoled`, cur: `AED`, baseUnit: 190, baseBuy: 15635, baseSell: 16416.75, stock: 3, noPriceSp: true },
+      { id: 'amoled-a40-ass', name: `a40 ass`, cat: `samsung amoled`, cur: `AED`, baseUnit: 147, baseBuy: 12130.5, baseSell: 12858.33, stock: 2 },
+      { id: 'amoled-a42', name: `a42 sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 138, baseBuy: 11397, baseSell: 12080.82, stock: 3, noPriceSp: true },
+      { id: 'amoled-a50-ass', name: `a50 ass`, cat: `samsung amoled`, cur: `AED`, baseUnit: 189, baseBuy: 15553.5, baseSell: 16020.105, stock: 5 },
+      { id: 'amoled-a51-cg', name: `a51 cg`, cat: `samsung amoled`, cur: `AED`, baseUnit: 190, baseBuy: 15635, baseSell: 16500, stock: 4, noPriceSp: true },
+      { id: 'amoled-a51-ass', name: `a51 ass`, cat: `samsung amoled`, cur: `AED`, baseUnit: 252, baseBuy: 20688, baseSell: 21722.4, stock: 3, noPriceSp: true },
+      { id: 'amoled-a52', name: `a52 sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 213, baseBuy: 17509.5, baseSell: 18384.975, stock: 6, noPriceSp: true },
+      { id: 'amoled-a53', name: `a53 sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 223, baseBuy: 18324.5, baseSell: 18874.235, stock: 5, noPriceSp: true },
+      { id: 'amoled-a54-sp', name: `a54 sp wf`, cat: `samsung amoled`, cur: `AED`, baseUnit: 202, baseBuy: 16613, baseSell: 17609.78, stock: 9, noPriceSp: true },
+      { id: 'amoled-a54-ass', name: `a54 ass`, cat: `samsung amoled`, cur: `AED`, baseUnit: 186, baseBuy: 15309, baseSell: 16227.54, stock: 4, noPriceSp: true },
+      { id: 'amoled-a55-ass', name: `a55 ass`, cat: `samsung amoled`, cur: `AED`, baseUnit: 173, baseBuy: 14249.5, baseSell: 14819.48, stock: 6, noPriceSp: true },
+      { id: 'amoled-a56-ass', name: `a56 ass`, cat: `samsung amoled`, cur: `AED`, baseUnit: 192, baseBuy: 15798, baseSell: 16587.9, stock: 2, noPriceSp: true },
+      { id: 'amoled-a70-ass', name: `a70 ass`, cat: `samsung amoled`, cur: `AED`, baseUnit: 0, baseBuy: 0, baseSell: 0, stock: 4, noPriceSp: true },
+      { id: 'amoled-a71', name: `a71 sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 0, baseBuy: 0, baseSell: 0, stock: 5, noPriceSp: true },
+      { id: 'amoled-a72-w', name: `a72 sp white`, cat: `samsung amoled`, cur: `AED`, baseUnit: 262, baseBuy: 21503, baseSell: 22148.09, stock: 2, noPriceSp: true },
+      { id: 'amoled-a72-b', name: `a72 sp black`, cat: `samsung amoled`, cur: `AED`, baseUnit: 282, baseBuy: 23133, baseSell: 23826.99, stock: 3, noPriceSp: true },
+      { id: 'amoled-a73', name: `a73 sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 0, baseBuy: 0, baseSell: 0, stock: 4, noPriceSp: true },
+      { id: 'amoled-a73-ass', name: `a73 ass`, cat: `samsung amoled`, cur: `AED`, baseUnit: 146, baseBuy: 12049, baseSell: 12530.96, stock: 3, noPriceSp: true },
+      { id: 'amoled-a6p-org', name: `a6 plus/a605 org new`, cat: `samsung amoled`, cur: `AED`, baseUnit: 109, baseBuy: 9033.5, baseSell: 9756.18, stock: 4 },
+      { id: 'amoled-s20u-ass', name: `s20 ultra ass`, cat: `samsung amoled`, cur: `AED`, baseUnit: 540, baseBuy: 44160, baseSell: 46368, stock: 2 },
+      { id: 'amoled-s20fe-sp', name: `s20 fe sp g780`, cat: `samsung amoled`, cur: `AED`, baseUnit: 232, baseBuy: 19058, baseSell: 20010.9, stock: 3, noPriceSp: true },
+      { id: 'amoled-s21fe-sp', name: `s21 fe sp g990`, cat: `samsung amoled`, cur: `AED`, baseUnit: 288, baseBuy: 23622, baseSell: 24803.1, stock: 4, noPriceSp: true },
+      { id: 'amoled-s21u-b', name: `s21 ultra black sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 706, baseBuy: 57689, baseSell: 59996.56, stock: 2, noPriceSp: true },
+      { id: 'amoled-s22u-sp', name: `s22 ultra s908 wf sp`, cat: `samsung amoled`, cur: `AED`, baseUnit: 577, baseBuy: 47175.5, baseSell: 48590.765, stock: 3, noPriceSp: true },
+      { id: 'amoled-s23fe-ass', name: `s23 fe ass wf s711`, cat: `samsung amoled`, cur: `AED`, baseUnit: 235, baseBuy: 19302.5, baseSell: 19302.5, stock: 3, noPriceSp: true },
+      { id: 'amoled-s23u-sp', name: `s23 ultra sp wf s918`, cat: `samsung amoled`, cur: `AED`, baseUnit: 695, baseBuy: 56792.5, baseSell: 60200.05, stock: 2, noPriceSp: true },
+      { id: 'amoled-s24fe-ass', name: `s24 fe s721 ass wf`, cat: `samsung amoled`, cur: `AED`, baseUnit: 202, baseBuy: 16613, baseSell: 17609.78, stock: 2, noPriceSp: true },
+      { id: 'amoled-m22-ass', name: `m22 ass`, cat: `samsung amoled`, cur: `AED`, baseUnit: 75, baseBuy: 6262.5, baseSell: 6888.75, stock: 4, noPriceSp: true },
+      { id: 'amoled-m52-ass', name: `m52 ass`, cat: `samsung amoled`, cur: `AED`, baseUnit: 140, baseBuy: 11560, baseSell: 13294, stock: 3 },
+
+      // Samsung OLED IC
+      { id: 'oled-a15-wf', name: `a15 ic wf`, cat: `samsung oled ic`, cur: `RMB`, baseUnit: 146, baseBuy: 6883, baseSell: 7295.98, stock: 10 },
+      { id: 'oled-a15-sm', name: `a15 ic small wf`, cat: `samsung oled ic`, cur: `RMB`, baseUnit: 118.5, baseBuy: 5631.75, baseSell: 6476.5125, stock: 7 },
+      { id: 'oled-a16-wf', name: `a16 ic wf`, cat: `samsung oled ic`, cur: `RMB`, baseUnit: 128, baseBuy: 6064, baseSell: 6427.84, stock: 8 },
+      { id: 'oled-a17-wf', name: `a17 ic wf`, cat: `samsung oled ic`, cur: `RMB`, baseUnit: 128, baseBuy: 6064, baseSell: 6427.84, stock: 5 },
+      { id: 'oled-a20-wf', name: `a20 ic wf`, cat: `samsung oled ic`, cur: `RMB`, baseUnit: 110, baseBuy: 5245, baseSell: 5769.5, stock: 12 },
+      { id: 'oled-a225-wf', name: `a225 ic wf`, cat: `samsung oled ic`, cur: `RMB`, baseUnit: 110, baseBuy: 5245, baseSell: 5769.5, stock: 6 },
+      { id: 'oled-a24-wf', name: `a24 ic wf`, cat: `samsung oled ic`, cur: `RMB`, baseUnit: 147, baseBuy: 6928.5, baseSell: 7274.925, stock: 9 },
+      { id: 'oled-a25-wf', name: `a25 ic wf`, cat: `samsung oled ic`, cur: `RMB`, baseUnit: 147, baseBuy: 6928.5, baseSell: 7274.925, stock: 7 },
+      { id: 'oled-a26-wf', name: `a26 ic wf`, cat: `samsung oled ic`, cur: `RMB`, baseUnit: 127, baseBuy: 6018.5, baseSell: 6921.275, stock: 4 },
+      { id: 'oled-a30-a50', name: `a30/a50/a50s ic wf`, cat: `samsung oled ic`, cur: `RMB`, baseUnit: 110, baseBuy: 5245, baseSell: 5769.5, stock: 18 },
+      { id: 'oled-a30s-wf', name: `a30s ic wf`, cat: `samsung oled ic`, cur: `RMB`, baseUnit: 110, baseBuy: 5245, baseSell: 5769.5, stock: 11 },
+      { id: 'oled-a31-wf', name: `a31 ic wf`, cat: `samsung oled ic`, cur: `RMB`, baseUnit: 110, baseBuy: 5245, baseSell: 5769.5, stock: 9 },
+      { id: 'oled-a325-wf', name: `a325 ic wf`, cat: `samsung oled ic`, cur: `RMB`, baseUnit: 113, baseBuy: 5381.5, baseSell: 5919.65, stock: 8 },
+      { id: 'oled-a33-wf', name: `a33 ic wf`, cat: `samsung oled ic`, cur: `RMB`, baseUnit: 125, baseBuy: 5927.5, baseSell: 6520.25, stock: 6 },
+      { id: 'oled-a34-wf', name: `a34 ic big wf`, cat: `samsung oled ic`, cur: `RMB`, baseUnit: 157, baseBuy: 7383.5, baseSell: 7900.345, stock: 5 },
+      { id: 'oled-a35-wf', name: `a35 ic wf`, cat: `samsung oled ic`, cur: `RMB`, baseUnit: 130, baseBuy: 6155, baseSell: 6832.05, stock: 7 },
+      { id: 'oled-a51-sm', name: `a51 ic small wf`, cat: `samsung oled ic`, cur: `RMB`, baseUnit: 102, baseBuy: 4881, baseSell: 4785, stock: 14 },
+      { id: 'oled-a51-wf', name: `a51 ic wf`, cat: `samsung oled ic`, cur: `RMB`, baseUnit: 115, baseBuy: 5472.5, baseSell: 5980, stock: 9 },
+
+      // Samsung TFT w/f (XJE, AH, 189)
+      { id: 'tft-a15-xje', name: `a15 tft xje wf`, cat: `samsung tft`, cur: `RMB`, baseUnit: 55, baseBuy: 2802.5, baseSell: 3222.875, stock: 14 },
+      { id: 'tft-a15-ah', name: `a15 tft ah wf`, cat: `samsung tft`, cur: `AED`, baseUnit: 37, baseBuy: 3155.5, baseSell: 3692, stock: 10 },
+      { id: 'tft-a15-189', name: `a15 tft 189 wf`, cat: `samsung tft`, cur: `AED`, baseUnit: 39, baseBuy: 3318.5, baseSell: 3949, stock: 6 },
+      { id: 'tft-a16-xje', name: `a16 tft xje wf`, cat: `samsung tft`, cur: `RMB`, baseUnit: 55, baseBuy: 2802.5, baseSell: 3222.875, stock: 8 },
+      { id: 'tft-a16-ah', name: `a16 tft ah wf`, cat: `samsung tft`, cur: `AED`, baseUnit: 40, baseBuy: 3400, baseSell: 3978, stock: 5 },
+      { id: 'tft-a20-xje', name: `a20 tft xje wf`, cat: `samsung tft`, cur: `RMB`, baseUnit: 50, baseBuy: 2575, baseSell: 2961.25, stock: 12 },
+      { id: 'tft-a20-ah', name: `a20 tft ah wf`, cat: `samsung tft`, cur: `AED`, baseUnit: 34.5, baseBuy: 2951.75, baseSell: 3454, stock: 7 },
+      { id: 'tft-a24-xje', name: `a24 tft xje wf`, cat: `samsung tft`, cur: `RMB`, baseUnit: 55, baseBuy: 2802.5, baseSell: 3222.875, stock: 9 },
+      { id: 'tft-a24-ah', name: `a24 tft ah wf`, cat: `samsung tft`, cur: `AED`, baseUnit: 35, baseBuy: 2992.5, baseSell: 3501, stock: 4 },
+      { id: 'tft-a30-xje', name: `a30/a50/a50s tft xje wf`, cat: `samsung tft`, cur: `RMB`, baseUnit: 55, baseBuy: 2802.5, baseSell: 3222.875, stock: 15 },
+      { id: 'tft-a30-ah', name: `a30/a50/a50s tft ah wf`, cat: `samsung tft`, cur: `AED`, baseUnit: 38, baseBuy: 3237, baseSell: 3787, stock: 11 },
+      { id: 'tft-a30s-xje', name: `a30s tft xje wf`, cat: `samsung tft`, cur: `RMB`, baseUnit: 55, baseBuy: 2802.5, baseSell: 3222.875, stock: 10 },
+      { id: 'tft-a30s-ah', name: `a30s tft ah wf`, cat: `samsung tft`, cur: `AED`, baseUnit: 31, baseBuy: 2666.5, baseSell: 3120, stock: 8 },
+      { id: 'tft-a31-xje', name: `a31 tft xje wf`, cat: `samsung tft`, cur: `RMB`, baseUnit: 55, baseBuy: 2802.5, baseSell: 3222.875, stock: 7 },
+      { id: 'tft-a31-ah', name: `a31 tft ah wf`, cat: `samsung tft`, cur: `AED`, baseUnit: 36.5, baseBuy: 3114.75, baseSell: 3644, stock: 6 },
+      { id: 'tft-a32-xje', name: `a32 tft xje wf`, cat: `samsung tft`, cur: `RMB`, baseUnit: 55, baseBuy: 2802.5, baseSell: 3222.875, stock: 8 },
+      { id: 'tft-a32-ah', name: `a32 tft ah wf`, cat: `samsung tft`, cur: `AED`, baseUnit: 39, baseBuy: 3318.5, baseSell: 3883, stock: 5 },
+      { id: 'tft-a51-xje', name: `a51 tft xje wf`, cat: `samsung tft`, cur: `RMB`, baseUnit: 55, baseBuy: 2802.5, baseSell: 3222.875, stock: 13 },
+      { id: 'tft-a51-ah', name: `a51 tft ah wf`, cat: `samsung tft`, cur: `AED`, baseUnit: 34.5, baseBuy: 2951.75, baseSell: 3454, stock: 9 },
+      { id: 'tft-a52-xje', name: `a52 tft xje wf`, cat: `samsung tft`, cur: `RMB`, baseUnit: 65, baseBuy: 3257.5, baseSell: 3746.125, stock: 6 },
+      { id: 'tft-a70-xje', name: `a70 tft xje wf`, cat: `samsung tft`, cur: `RMB`, baseUnit: 55, baseBuy: 2802.5, baseSell: 3222.875, stock: 4 },
+      { id: 'tft-a71-xje', name: `a71 tft xje wf`, cat: `samsung tft`, cur: `RMB`, baseUnit: 55, baseBuy: 2802.5, baseSell: 3222.875, stock: 7 },
+      { id: 'tft-a72-xje', name: `a72 tft xje wf`, cat: `samsung tft`, cur: `RMB`, baseUnit: 63, baseBuy: 3166.5, baseSell: 3641.475, stock: 5 },
+
+      // Samsung Incell (Default wf)
+      { id: 'inc-a15', name: `a15 incell wf`, cat: `samsung incell`, cur: `RMB`, baseUnit: 45, baseBuy: 2347.5, baseSell: 2817, stock: 14 },
+      { id: 'inc-a16', name: `a16 incell wf`, cat: `samsung incell`, cur: `RMB`, baseUnit: 45, baseBuy: 2347.5, baseSell: 2817, stock: 9 },
+      { id: 'inc-a20', name: `a20 incell wf`, cat: `samsung incell`, cur: `RMB`, baseUnit: 43, baseBuy: 2256.5, baseSell: 2640.105, stock: 11 },
+      { id: 'inc-a22', name: `a22 incell wf`, cat: `samsung incell`, cur: `RMB`, baseUnit: 45, baseBuy: 2347.5, baseSell: 2817, stock: 7 },
+      { id: 'inc-a24', name: `a24 incell wf`, cat: `samsung incell`, cur: `RMB`, baseUnit: 46, baseBuy: 2393, baseSell: 2871.6, stock: 10 },
+      { id: 'inc-a25', name: `a25 incell wf`, cat: `samsung incell`, cur: `RMB`, baseUnit: 45, baseBuy: 2347.5, baseSell: 2910.9, stock: 8 },
+      { id: 'inc-a30', name: `a30/a50/a50s incell wf`, cat: `samsung incell`, cur: `RMB`, baseUnit: 45, baseBuy: 2347.5, baseSell: 2817, stock: 16 },
+      { id: 'inc-a30s', name: `a30s incell wf`, cat: `samsung incell`, cur: `RMB`, baseUnit: 45, baseBuy: 2347.5, baseSell: 2817, stock: 12 },
+      { id: 'inc-a31', name: `a31 incell wf`, cat: `samsung incell`, cur: `RMB`, baseUnit: 45, baseBuy: 2347.5, baseSell: 2817, stock: 9 },
+      { id: 'inc-a32', name: `a32 incell wf`, cat: `samsung incell`, cur: `RMB`, baseUnit: 45, baseBuy: 2347.5, baseSell: 2863.95, stock: 11 },
+      { id: 'inc-a34', name: `a34 incell wf`, cat: `samsung incell`, cur: `RMB`, baseUnit: 56, baseBuy: 2848, baseSell: 3417.6, stock: 6 },
+      { id: 'inc-a51', name: `a51 incell wf`, cat: `samsung incell`, cur: `RMB`, baseUnit: 45, baseBuy: 2347.5, baseSell: 2863.95, stock: 15 },
+      { id: 'inc-a52', name: `a52 incell wf`, cat: `samsung incell`, cur: `RMB`, baseUnit: 58, baseBuy: 2939, baseSell: 3497.41, stock: 7 },
+      { id: 'inc-a70', name: `a70 incell wf`, cat: `samsung incell`, cur: `RMB`, baseUnit: 48, baseBuy: 2484, baseSell: 2980.8, stock: 5 },
+      { id: 'inc-a71', name: `a71 incell wf`, cat: `samsung incell`, cur: `RMB`, baseUnit: 45, baseBuy: 2347.5, baseSell: 2817, stock: 8 },
+      { id: 'inc-a72', name: `a72 incell wf`, cat: `samsung incell`, cur: `RMB`, baseUnit: 59, baseBuy: 2984.5, baseSell: 3581.4, stock: 4 },
+
+      // Samsung Org
+      { id: 'org-j530', name: `j530 org`, cat: `samsung org`, cur: `RMB`, baseUnit: 93, baseBuy: 4471.5, baseSell: 5186.94, stock: 5 },
+      { id: 'org-j710', name: `j710 org`, cat: `samsung org`, cur: `RMB`, baseUnit: 98, baseBuy: 4699, baseSell: 5497.83, stock: 3 },
+      { id: 'org-j320', name: `j320 org`, cat: `samsung org`, cur: `RMB`, baseUnit: 45, baseBuy: 2287.5, baseSell: 2745, stock: 6 },
+      { id: 'org-j6', name: `j6 org`, cat: `samsung org`, cur: `RMB`, baseUnit: 108, baseBuy: 5154, baseSell: 6442.5, stock: 4 },
+      { id: 'org-a530', name: `a530 org`, cat: `samsung org`, cur: `RMB`, baseUnit: 120, baseBuy: 5700, baseSell: 6840, stock: 3 },
+
+      // Xiaomi Service Pack
+      { id: 'xia-m3', name: `poco m3/redmi 9t sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 35, baseBuy: 1832.5, baseSell: 2199, stock: 21 },
+      { id: 'xia-m3-wf', name: `poco m3/redmi 9t wf sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 48, baseBuy: 2424, baseSell: 2933.04, stock: 9 },
+      { id: 'xia-m3p', name: `m3 pro/note 10 5g sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 36, baseBuy: 1878, baseSell: 2309.94, stock: 12 },
+      { id: 'xia-m3p-wf', name: `m3 pro/note 10 5g wf sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 53, baseBuy: 2651.5, baseSell: 2996.195, stock: 5 },
+      { id: 'xia-m4p', name: `m4 pro/note 11 5g sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 37.5, baseBuy: 1946.25, baseSell: 2432.8125, stock: 10 },
+      { id: 'xia-m4p-wf', name: `m4 pro 5g/note 11 5g wf sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 46, baseBuy: 2333, baseSell: 2916.25, stock: 6 },
+      { id: 'xia-m4-m5', name: `poco m4/m5 sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 35, baseBuy: 1832.5, baseSell: 2327.275, stock: 11 },
+      { id: 'xia-m5-wf', name: `poco m5 wf sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 49, baseBuy: 2469.5, baseSell: 2963.4, stock: 4 },
+      { id: 'xia-x3-cp', name: `poco x3/x3 pro copy`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 37, baseBuy: 1923.5, baseSell: 2404.375, stock: 15 },
+      { id: 'xia-x3', name: `poco x3/x3 pro sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 55, baseBuy: 2742.5, baseSell: 3263.575, stock: 8 },
+      { id: 'xia-x3-wf', name: `poco x3/x3 pro wf sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 74, baseBuy: 3607, baseSell: 4400.54, stock: 4 },
+      { id: 'xia-x3gt', name: `x3 gt sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 38, baseBuy: 1969, baseSell: 2421.87, stock: 6 },
+      { id: 'xia-n7', name: `note 7 sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 34, baseBuy: 1787, baseSell: 2180.14, stock: 13 },
+      { id: 'xia-n8t', name: `note 8t sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 35, baseBuy: 1832.5, baseSell: 2199, stock: 7 },
+      { id: 'xia-n8', name: `note 8 sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 34.5, baseBuy: 1809.75, baseSell: 2171.7, stock: 19 },
+      { id: 'xia-n8-wf', name: `note 8 wf sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 54, baseBuy: 2697, baseSell: 3101.55, stock: 5 },
+      { id: 'xia-n8p', name: `note 8 pro sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 53.5, baseBuy: 2674.25, baseSell: 3262.585, stock: 10 },
+      { id: 'xia-n8p-cp', name: `note 8 pro copy`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 34, baseBuy: 1787, baseSell: 2287.36, stock: 14 },
+      { id: 'xia-n8p-wf', name: `note 8 pro wf sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 73.5, baseBuy: 3584.25, baseSell: 4372.785, stock: 4 },
+      { id: 'xia-n9', name: `note 9 sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 35.5, baseBuy: 1855.25, baseSell: 2226.3, stock: 16 },
+      { id: 'xia-n9t', name: `note 9t sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 36, baseBuy: 1878, baseSell: 2216.04, stock: 5 },
+      { id: 'xia-n9-wf', name: `note 9 wf sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 46, baseBuy: 2333, baseSell: 2986.24, stock: 6 },
+      { id: 'xia-n9p', name: `note 9 pro/9s sp`, cat: `xiaomi sp`, cur: `AED`, baseUnit: 24.5, baseBuy: 2126.75, baseSell: 2339.425, stock: 14 },
+      { id: 'xia-n9p-inc', name: `note 9 pro/9s incell`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 37, baseBuy: 1923.5, baseSell: 2212.025, stock: 9 },
+      { id: 'xia-n9p-wf-inc', name: `note 9 pro/9s wf incell`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 59, baseBuy: 2924.5, baseSell: 3275.44, stock: 5 },
+      { id: 'xia-a3', name: `redmi a3/poco c61 sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 34, baseBuy: 1787, baseSell: 2198.01, stock: 15 },
+      { id: 'xia-a3-wf', name: `redmi a3/poco c61 wf sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 46, baseBuy: 2333, baseSell: 2916.25, stock: 7 },
+      { id: 'xia-a5', name: `redmi a5/poco c71 sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 35, baseBuy: 1832.5, baseSell: 2290.625, stock: 11 },
+      { id: 'xia-a5-wf', name: `redmi a5/poco c71 wf sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 47, baseBuy: 2378.5, baseSell: 2973.125, stock: 5 },
+      { id: 'xia-r7', name: `redmi 7 sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 33, baseBuy: 1741.5, baseSell: 2176.875, stock: 8 },
+      { id: 'xia-r8', name: `redmi 8/8a sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 32, baseBuy: 1696, baseSell: 2136.96, stock: 14 },
+      { id: 'xia-r9', name: `redmi 9 sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 35, baseBuy: 1832.5, baseSell: 2235.65, stock: 12 },
+      { id: 'xia-r9a', name: `redmi 9a/9c/10a sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 32, baseBuy: 1696, baseSell: 2153.92, stock: 25 },
+      { id: 'xia-r9a-wf', name: `redmi 9a/9c/10a wf sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 43, baseBuy: 2196.5, baseSell: 2855.45, stock: 10 },
+      { id: 'xia-r10', name: `redmi 10 sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 36, baseBuy: 1878, baseSell: 2291.16, stock: 11 },
+      { id: 'xia-a1p', name: `a1 plus/a2 plus sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 32.5, baseBuy: 1718.75, baseSell: 2114.0625, stock: 9 },
+      { id: 'xia-10c', name: `10c/poco c40 sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 34, baseBuy: 1787, baseSell: 2180.14, stock: 17 },
+      { id: 'xia-10c-wf', name: `10c/poco c40 wf sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 45, baseBuy: 2287.5, baseSell: 2859.375, stock: 8 },
+      { id: 'xia-r12', name: `redmi 12/13 sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 38, baseBuy: 1969, baseSell: 2461.25, stock: 18 },
+      { id: 'xia-r12-wf', name: `redmi 12 wf sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 49.5, baseBuy: 2492.25, baseSell: 3115.3125, stock: 6 },
+      { id: 'xia-12c', name: `12c/poco c55 sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 34, baseBuy: 1787, baseSell: 2144.4, stock: 22 },
+      { id: 'xia-12c-wf', name: `12c/poco c55 wf sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 45, baseBuy: 2287.5, baseSell: 2928, stock: 9 },
+      { id: 'xia-13c', name: `13c/poco c65 sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 34, baseBuy: 1787, baseSell: 2198.01, stock: 19 },
+      { id: 'xia-13c-wf', name: `13c/poco c65 wf sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 44, baseBuy: 2242, baseSell: 2869.76, stock: 7 },
+      { id: 'xia-14c', name: `14c/poco c75 sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 34.5, baseBuy: 1809.75, baseSell: 2171.7, stock: 14 },
+      { id: 'xia-14c-wf', name: `14c/poco c75 wf sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 44.5, baseBuy: 2264.75, baseSell: 2830.9375, stock: 6 },
+      { id: 'xia-15c', name: `15c sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 36, baseBuy: 1878, baseSell: 2347.5, stock: 8 },
+      { id: 'xia-r15', name: `redmi 15 sp`, cat: `xiaomi sp`, cur: `RMB`, baseUnit: 50.5, baseBuy: 2537.75, baseSell: 3172.1875, stock: 5 },
+
+      // Xiaomi Org
+      { id: 'xorg-mi11l', name: `mi 11 lite wf org`, cat: `xiaomi org`, cur: `RMB`, baseUnit: 177, baseBuy: 8293.5, baseSell: 10366.875, stock: 4 },
+      { id: 'xorg-n10p', name: `note 10 pro wf org`, cat: `xiaomi org`, cur: `AED`, baseUnit: 190, baseBuy: 15615, baseSell: 17176.5, stock: 5 },
+      { id: 'xorg-n11', name: `note 11 wf sp`, cat: `xiaomi org`, cur: `AED`, baseUnit: 259, baseBuy: 21238.5, baseSell: 22725.195, stock: 3 },
+      { id: 'xorg-n12s', name: `note 12s wf org`, cat: `xiaomi org`, cur: `AED`, baseUnit: 189, baseBuy: 15533.5, baseSell: 16900, stock: 4 },
+      { id: 'xorg-n11p', name: `note 11 pro wf org`, cat: `xiaomi org`, cur: `AED`, baseUnit: 190, baseBuy: 15615, baseSell: 17176.5, stock: 5 },
+      { id: 'xorg-n12', name: `note 12 wf org`, cat: `xiaomi org`, cur: `AED`, baseUnit: 170, baseBuy: 13985, baseSell: 15383.5, stock: 6 },
+      { id: 'xorg-n12p5g', name: `note 12 pro 5g wf org`, cat: `xiaomi org`, cur: `RMB`, baseUnit: 126, baseBuy: 5973, baseSell: 7764.9, stock: 4 },
+      { id: 'xorg-n13', name: `note 13 wf org`, cat: `xiaomi org`, cur: `AED`, baseUnit: 185, baseBuy: 15207.5, baseSell: 16728.25, stock: 7 },
+      { id: 'xorg-n13p4g', name: `note 13 pro 4g/note 14s wf org`, cat: `xiaomi org`, cur: `AED`, baseUnit: 123, baseBuy: 10154.5, baseSell: 11169.95, stock: 6 },
+      { id: 'xorg-n14', name: `note 14 wf org`, cat: `xiaomi org`, cur: `AED`, baseUnit: 182, baseBuy: 14963, baseSell: 16459.3, stock: 5 },
+      { id: 'xorg-n14p', name: `note 14 pro wf org`, cat: `xiaomi org`, cur: `AED`, baseUnit: 130, baseBuy: 10725, baseSell: 11797.5, stock: 4 },
+      { id: 'xorg-x6p', name: `x6 pro wf org`, cat: `xiaomi org`, cur: `RMB`, baseUnit: 185, baseBuy: 8657.5, baseSell: 9956.125, stock: 3 },
+      { id: 'xorg-x7p', name: `x7 pro wf org`, cat: `xiaomi org`, cur: `RMB`, baseUnit: 160, baseBuy: 7520, baseSell: 9024, stock: 3 },
+
+      // OLED Xiaomi (JC, KTX, KTX ACC)
+      { id: 'xoled-n10-jc', name: `note 10/10s/10 4g jc`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 116, baseBuy: 5528, baseSell: 6191.36, stock: 12 },
+      { id: 'xoled-n10-wf-jc', name: `note 10/10s/10 4g wf jc`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 122, baseBuy: 5801, baseSell: 6497.12, stock: 7 },
+      { id: 'xoled-n10p-jc', name: `note 10 pro/11 pro jc`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 127, baseBuy: 6028.5, baseSell: 6751.92, stock: 10 },
+      { id: 'xoled-n10p-ktx', name: `note 10 pro/11 pro ktx`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 101, baseBuy: 4845.5, baseSell: 5669.235, stock: 8 },
+      { id: 'xoled-n10p-wf-jc', name: `note 10 pro wf jc`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 132, baseBuy: 6256, baseSell: 7006.72, stock: 5 },
+      { id: 'xoled-n10p-wf-ktx', name: `note 10 pro wf ktx`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 111, baseBuy: 5300.5, baseSell: 6254.59, stock: 4 },
+      { id: 'xoled-n11-jc', name: `note 11/11s jc`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 121, baseBuy: 5755.5, baseSell: 6331.05, stock: 14 },
+      { id: 'xoled-n11-wf-ktx', name: `note 11/11s wf ktx`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 137, baseBuy: 6483.5, baseSell: 7326.355, stock: 6 },
+      { id: 'xoled-n11p-wf-jc', name: `note 11 pro wf jc`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 132, baseBuy: 6256, baseSell: 7006.72, stock: 5 },
+      { id: 'xoled-n12-jc', name: `note 12 4g jc`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 127, baseBuy: 6028.5, baseSell: 6751.92, stock: 11 },
+      { id: 'xoled-n12-ktx', name: `note 12 4g ktx`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 101, baseBuy: 4845.5, baseSell: 5669.235, stock: 9 },
+      { id: 'xoled-n12-wf-jc', name: `note 12 4g wf jc`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 132, baseBuy: 6256, baseSell: 7006.72, stock: 6 },
+      { id: 'xoled-n12-wf-ktx', name: `note 12 4g wf ktx`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 111, baseBuy: 5300.5, baseSell: 6360.6, stock: 4 },
+      { id: 'xoled-n13-jc', name: `note 13 4g/14 4g jc`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 127, baseBuy: 6028.5, baseSell: 6751.92, stock: 13 },
+      { id: 'xoled-n13-ktx', name: `note 13 4g/14 4g ktx`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 101, baseBuy: 4845.5, baseSell: 5669.235, stock: 10 },
+      { id: 'xoled-n13-wf-jc', name: `note 13 4g wf jc`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 132, baseBuy: 6256, baseSell: 7131.84, stock: 5 },
+      { id: 'xoled-n13-wf-ktx', name: `note 13 wf ktx`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 123, baseBuy: 5846.5, baseSell: 6898.87, stock: 6 },
+      { id: 'xoled-n14-wf-jc', name: `note 14 wf jc`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 142, baseBuy: 6711, baseSell: 7516.32, stock: 5 },
+      { id: 'xoled-n14-wf-ktx', name: `note 14 wf ktx`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 111, baseBuy: 5300.5, baseSell: 6519.615, stock: 4 },
+      { id: 'xoled-f3', name: `poco f3 oled`, cat: `oled xiomi`, cur: `RMB`, baseUnit: 148, baseBuy: 6984, baseSell: 8191.05, stock: 4 },
+
+      // Xiaomi Incell
+      { id: 'xinc-n10', name: `note 10/10s/10 4g incell`, cat: `xiaomi incell`, cur: `RMB`, baseUnit: 35, baseBuy: 1822.5, baseSell: 2095.875, stock: 18 },
+      { id: 'xinc-n10-wf', name: `note 10/10s wf incell`, cat: `xiaomi incell`, cur: `RMB`, baseUnit: 42, baseBuy: 2141, baseSell: 2676.25, stock: 9 },
+      { id: 'xinc-n10p', name: `note 10 pro/11 pro/12 pro incell`, cat: `xiaomi incell`, cur: `RMB`, baseUnit: 41, baseBuy: 2095.5, baseSell: 2409.825, stock: 14 },
+      { id: 'xinc-n10p-wf', name: `note 10 pro wf incell`, cat: `xiaomi incell`, cur: `RMB`, baseUnit: 49, baseBuy: 2459.5, baseSell: 2877.615, stock: 6 },
+      { id: 'xinc-n11', name: `note 11/11s incell`, cat: `xiaomi incell`, cur: `RMB`, baseUnit: 38, baseBuy: 1959, baseSell: 2154.9, stock: 16 },
+      { id: 'xinc-n11-wf', name: `note 11 wf incell`, cat: `xiaomi incell`, cur: `RMB`, baseUnit: 45, baseBuy: 2277.5, baseSell: 2801.325, stock: 8 },
+      { id: 'xinc-n11p-wf', name: `note 11 pro wf incell`, cat: `xiaomi incell`, cur: `RMB`, baseUnit: 52, baseBuy: 2596, baseSell: 2985.4, stock: 5 },
+      { id: 'xinc-n12', name: `note 12 4g incell`, cat: `xiaomi incell`, cur: `RMB`, baseUnit: 48, baseBuy: 2414, baseSell: 2582.98, stock: 12 },
+      { id: 'xinc-n12-wf', name: `note 12 4g wf incell`, cat: `xiaomi incell`, cur: `RMB`, baseUnit: 52, baseBuy: 2596, baseSell: 2907.52, stock: 7 },
+      { id: 'xinc-n12s-wf', name: `note 12s wf incell`, cat: `xiaomi incell`, cur: `RMB`, baseUnit: 48, baseBuy: 2414, baseSell: 2945.08, stock: 5 },
+      { id: 'xinc-n13', name: `note 13 4g/14 4g incell`, cat: `xiaomi incell`, cur: `RMB`, baseUnit: 42, baseBuy: 2141, baseSell: 2569.2, stock: 15 },
+      { id: 'xinc-n13-wf', name: `note 13 4g wf incell`, cat: `xiaomi incell`, cur: `RMB`, baseUnit: 62, baseBuy: 3051, baseSell: 3691.71, stock: 6 },
+      { id: 'xinc-n13p-wf', name: `note 13 pro wf incell`, cat: `xiaomi incell`, cur: `RMB`, baseUnit: 62, baseBuy: 3051, baseSell: 3661.2, stock: 4 },
+      { id: 'xinc-n14-wf', name: `note 14 wf incell`, cat: `xiaomi incell`, cur: `RMB`, baseUnit: 52, baseBuy: 2596, baseSell: 3115.2, stock: 7 },
+
+      // iPhone Org CG (from قیمت.pdf) + GX / FHD / Copy (per rule doc)
+      { id: 'iph-6s-cg', name: `iphone 6s org cg`, cat: `iphone org cg`, cur: `RMB`, baseUnit: 53, baseBuy: 2611.5, baseSell: 3133.8, stock: 8 },
+      { id: 'iph-7g-cg', name: `iphone 7g org cg`, cat: `iphone org cg`, cur: `RMB`, baseUnit: 53, baseBuy: 2611.5, baseSell: 3133.8, stock: 11 },
+      { id: 'iph-7g-cp', name: `iphone 7g copy`, cat: `iphone copy`, cur: `RMB`, baseUnit: 25, baseBuy: 1337.5, baseSell: 1680, stock: 15 },
+      { id: 'iph-7p-cg', name: `iphone 7 plus org cg`, cat: `iphone org cg`, cur: `RMB`, baseUnit: 120, baseBuy: 5660, baseSell: 6792, stock: 6 },
+      { id: 'iph-8g-cg', name: `iphone 8g org cg`, cat: `iphone org cg`, cur: `RMB`, baseUnit: 70, baseBuy: 3385, baseSell: 4062, stock: 9 },
+      { id: 'iph-xr-cg', name: `iphone xr org cg`, cat: `iphone org cg`, cur: `RMB`, baseUnit: 105, baseBuy: 4977.5, baseSell: 5973, stock: 7 },
+      { id: 'iph-x-cg', name: `iphone x org cg`, cat: `iphone org cg`, cur: `RMB`, baseUnit: 170, baseBuy: 7935, baseSell: 10437, stock: 5 },
+      { id: 'iph-x-gx-new', name: `iphone x gx new`, cat: `iphone gx`, cur: `RMB`, baseUnit: 76, baseBuy: 3698, baseSell: 4480, stock: 10 },
+      { id: 'iph-x-gx-hard', name: `iphone x gx hard`, cat: `iphone gx`, cur: `RMB`, baseUnit: 64, baseBuy: 3152, baseSell: 3820, stock: 6 },
+      { id: 'iph-xs-cg', name: `iphone xs org cg`, cat: `iphone org cg`, cur: `RMB`, baseUnit: 170, baseBuy: 7935, baseSell: 10437, stock: 4 },
+      { id: 'iph-xsm-cg', name: `iphone xs max org cg`, cat: `iphone org cg`, cur: `RMB`, baseUnit: 205, baseBuy: 9527.5, baseSell: 11718.825, stock: 5 },
+      { id: 'iph-11-cg', name: `iphone 11 org cg`, cat: `iphone org cg`, cur: `RMB`, baseUnit: 110, baseBuy: 5205, baseSell: 5605.95, stock: 12 },
+      { id: 'iph-11-fhd', name: `iphone 11 fhd`, cat: `iphone fhd`, cur: `RMB`, baseUnit: 46, baseBuy: 2333, baseSell: 2890, stock: 14 },
+      { id: 'iph-11p-cg', name: `iphone 11 pro org cg`, cat: `iphone org cg`, cur: `RMB`, baseUnit: 230, baseBuy: 10665, baseSell: 14349, stock: 4 },
+      { id: 'iph-11p-gx', name: `iphone 11 pro gx new`, cat: `iphone gx`, cur: `RMB`, baseUnit: 88, baseBuy: 4244, baseSell: 5190, stock: 8 },
+      { id: 'iph-11pm-cg', name: `iphone 11 pro max org cg`, cat: `iphone org cg`, cur: `RMB`, baseUnit: 290, baseBuy: 13395, baseSell: 14946.875, stock: 6 },
+      { id: 'iph-11pm-gx-new', name: `iphone 11 pro max gx new`, cat: `iphone gx`, cur: `RMB`, baseUnit: 104, baseBuy: 4972, baseSell: 6240, stock: 9 },
+      { id: 'iph-11pm-gx-hard', name: `iphone 11 pro max gx hard`, cat: `iphone gx`, cur: `RMB`, baseUnit: 86, baseBuy: 4153, baseSell: 5260, stock: 5 },
+      { id: 'iph-11pm-fhd', name: `iphone 11 pro max fhd`, cat: `iphone fhd`, cur: `RMB`, baseUnit: 55, baseBuy: 2742.5, baseSell: 3390, stock: 11 },
+      { id: 'iph-12-cg', name: `iphone 12/12 pro org cg`, cat: `iphone org cg`, cur: `RMB`, baseUnit: 240, baseBuy: 11120, baseSell: 13751.125, stock: 7 },
+      { id: 'iph-12-fhd', name: `iphone 12/12 pro fhd`, cat: `iphone fhd`, cur: `RMB`, baseUnit: 62, baseBuy: 3061, baseSell: 3740, stock: 10 },
+      { id: 'iph-12pm-cg', name: `iphone 12 pro max org cg`, cat: `iphone org cg`, cur: `RMB`, baseUnit: 380, baseBuy: 17490, baseSell: 23611.5, stock: 4 },
+      { id: 'iph-12pm-gx', name: `iphone 12 pro max gx new`, cat: `iphone gx`, cur: `RMB`, baseUnit: 130, baseBuy: 6155, baseSell: 7490, stock: 6 },
+      { id: 'iph-13-cg', name: `iphone 13 org cg`, cat: `iphone org cg`, cur: `RMB`, baseUnit: 305, baseBuy: 14077.5, baseSell: 17772, stock: 5 },
+      { id: 'iph-13-fhd', name: `iphone 13 fhd`, cat: `iphone fhd`, cur: `RMB`, baseUnit: 78, baseBuy: 3789, baseSell: 4590, stock: 8 },
+      { id: 'iph-13pm-cg', name: `iphone 13 pro max org cg`, cat: `iphone org cg`, cur: `RMB`, baseUnit: 370, baseBuy: 17035, baseSell: 23640, stock: 3 },
+      { id: 'iph-14pm-cg', name: `iphone 14 pro max org cg`, cat: `iphone org cg`, cur: `AED`, baseUnit: 390, baseBuy: 31925, baseSell: 38310, stock: 2 },
+
+      // Nokia (No-price in final output when in stock!)
+      { id: 'nk-105-17', name: `n105 2017/2019 full`, cat: `nokia`, cur: `RMB`, baseUnit: 3.7, baseBuy: 338.35, baseSell: 473.69, stock: 25, noPriceAlways: true },
+      { id: 'nk-106-23', name: `n106 2023/16 pin`, cat: `nokia`, cur: `RMB`, baseUnit: 4, baseBuy: 352, baseSell: 492.8, stock: 18, noPriceAlways: true },
+      { id: 'nk-105-20p', name: `n105 2019 / 20 pin copy`, cat: `nokia`, cur: `RMB`, baseUnit: 3.2, baseBuy: 315.6, baseSell: 441.84, stock: 20, noPriceAlways: true },
+      { id: 'nk-150-20', name: `n150 2020/24 pin`, cat: `nokia`, cur: `RMB`, baseUnit: 5.5, baseBuy: 420.25, baseSell: 588.35, stock: 12, noPriceAlways: true },
+      { id: 'nk-210-cp', name: `n210 copy`, cat: `nokia`, cur: `RMB`, baseUnit: 6.1, baseBuy: 447.55, baseSell: 626.57, stock: 10, noPriceAlways: true },
+      { id: 'nk-210-org', name: `n210 org`, cat: `nokia`, cur: `RMB`, baseUnit: 8.5, baseBuy: 556.75, baseSell: 779.45, stock: 8, noPriceAlways: true },
+      { id: 'nk-216-f', name: `n216 flat/j026`, cat: `nokia`, cur: `RMB`, baseUnit: 6.4, baseBuy: 461.2, baseSell: 645.68, stock: 14, noPriceAlways: true },
+      { id: 'nk-216-c', name: `n216 connector`, cat: `nokia`, cur: `RMB`, baseUnit: 6.4, baseBuy: 461.2, baseSell: 645.68, stock: 9, noPriceAlways: true },
+      { id: 'nk-220', name: `n220/n215`, cat: `nokia`, cur: `RMB`, baseUnit: 6.4, baseBuy: 461.2, baseSell: 645.68, stock: 7, noPriceAlways: true },
+      { id: 'nk-3310', name: `3310`, cat: `nokia`, cur: `RMB`, baseUnit: 6.4, baseBuy: 461.2, baseSell: 645.68, stock: 11, noPriceAlways: true },
+      { id: 'nk-5310-20', name: `5310 2020`, cat: `nokia`, cur: `RMB`, baseUnit: 6.4, baseBuy: 461.2, baseSell: 645.68, stock: 6, noPriceAlways: true },
+      { id: 'nk-5310-f', name: `5310 flat`, cat: `nokia`, cur: `RMB`, baseUnit: 6.4, baseBuy: 461.2, baseSell: 645.68, stock: 5, noPriceAlways: true },
+      { id: 'nk-g10', name: `g10`, cat: `nokia`, cur: `RMB`, baseUnit: 32, baseBuy: 1626, baseSell: 2276.4, stock: 4, noPriceAlways: true },
+      { id: 'nk-32', name: `nokia 3.2`, cat: `nokia`, cur: `RMB`, baseUnit: 34, baseBuy: 1717, baseSell: 2403.8, stock: 5 },
+
+      // Realme
+      { id: 'rm-c31', name: `realme c31/c30/c30s`, cat: `realme`, cur: `RMB`, baseUnit: 34.5, baseBuy: 1819.75, baseSell: 2220.095, stock: 10 },
+      { id: 'rm-c50', name: `realme c50`, cat: `realme`, cur: `RMB`, baseUnit: 37, baseBuy: 1933.5, baseSell: 2358.87, stock: 6 },
+      { id: 'rm-c51', name: `realme c51/c53/note 50`, cat: `realme`, cur: `RMB`, baseUnit: 33, baseBuy: 1751.5, baseSell: 2031.74, stock: 12 },
+      { id: 'rm-n50-wf', name: `realme note 50 wf`, cat: `realme`, cur: `RMB`, baseUnit: 45, baseBuy: 2297.5, baseSell: 2802.95, stock: 5 },
+      { id: 'rm-c61', name: `realme c61/c63`, cat: `realme`, cur: `RMB`, baseUnit: 36, baseBuy: 1888, baseSell: 2265.6, stock: 7 },
+      { id: 'rm-c11', name: `realme c11`, cat: `realme`, cur: `RMB`, baseUnit: 32.5, baseBuy: 1728.75, baseSell: 2160.9375, stock: 8 },
+      { id: 'rm-c55', name: `realme c55`, cat: `realme`, cur: `RMB`, baseUnit: 38, baseBuy: 1979, baseSell: 2414.38, stock: 9 },
+
+      // Vocal
+      { id: 'voc-v2', name: `vocal v2/v2 lite`, cat: `vocal`, cur: `RMB`, baseUnit: 45, baseBuy: 2297.5, baseSell: 2871.875, stock: 6 },
+      { id: 'voc-v1', name: `vocal v1/v1 plus`, cat: `vocal`, cur: `RMB`, baseUnit: 43, baseBuy: 2206.5, baseSell: 2758.125, stock: 7 },
+      { id: 'voc-v0', name: `vocal v0/v01`, cat: `vocal`, cur: `RMB`, baseUnit: 44, baseBuy: 2252, baseSell: 2815, stock: 5 },
+      { id: 'voc-v11', name: `vocal v11`, cat: `vocal`, cur: `RMB`, baseUnit: 40.5, baseBuy: 2092.75, baseSell: 2559, stock: 4 },
+
+      // Tablet
+      { id: 'tab-t295', name: `tablet t295`, cat: `tablet`, cur: `RMB`, baseUnit: 56, baseBuy: 2948, baseSell: 3655.52, stock: 6 },
+      { id: 'tab-t225', name: `tablet t225`, cat: `tablet`, cur: `RMB`, baseUnit: 66, baseBuy: 3403, baseSell: 4117.63, stock: 4 },
+      { id: 'tab-x115', name: `tablet x115`, cat: `tablet`, cur: `RMB`, baseUnit: 66, baseBuy: 3403, baseSell: 4253.75, stock: 3 },
+      { id: 'tab-t515', name: `tablet t515`, cat: `tablet`, cur: `RMB`, baseUnit: 115, baseBuy: 5632.5, baseSell: 7096.95, stock: 3 },
+      { id: 'tab-t505', name: `tablet t505`, cat: `tablet`, cur: `RMB`, baseUnit: 105, baseBuy: 5177.5, baseSell: 6368.325, stock: 4 },
+      { id: 'tab-p605', name: `tablet p605`, cat: `tablet`, cur: `RMB`, baseUnit: 145, baseBuy: 6997.5, baseSell: 8397, stock: 2 }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE (Persisted via notebookAppApi)
+    // =========================================================================
+    let appState = {
+      role: 'auth', // 'auth' | 'admin' | 'customer'
+      adminPin: '1234',
+      rmbRate: BASE_RMB_RATE,
+      aedRate: BASE_AED_RATE,
+      catalog: JSON.parse(JSON.stringify(DEFAULT_CATALOG)),
+      adminQuery: `a51 ic small wf\n11 max gx\nnote 10s nf\na30s tft\na135\npoco c55 wf\na54 sp wf\nnokia 105\na226 wf`,
+      customerQuery: `a51 ic small wf\nnote 11 jc\n11 max gx\na24 incell`,
+      lastUploadLabel: `فهرست پیش‌فرض انبار و قیمت`
+    };
+
+    let lastOutputs = { admin: ``, customer: `` };
+    let auditOpen = false;
+    let invDrawerOpen = false;
+
+    // =========================================================================
+    // 3. PRICING & ROUNDING ENGINE
+    // =========================================================================
+    function computeRawSellingPrice(item) {
+      if (item.noPriceAlways) return 0;
+      if (item.noPriceSp && (item.cat === 'samsung amoled' || /\bsp\b/i.test(item.name))) {
+        return 0;
+      }
+      // If imported with flat price only
+      if (item.cur === 'TMN' || !item.baseUnit || !item.baseBuy) {
+        return Number(item.baseSell) || 0;
+      }
+      const baseRate = item.cur === 'AED' ? BASE_AED_RATE : BASE_RMB_RATE;
+      const currentRate = item.cur === 'AED' ? Number(appState.aedRate) : Number(appState.rmbRate);
+      const markup = item.baseBuy > 0 ? (item.baseSell / item.baseBuy) : 1.15;
+      const fee = item.baseBuy - (item.baseUnit * baseRate);
+      const newBuy = (item.baseUnit * currentRate) + fee;
+      return Math.max(0, newBuy * markup);
+    }
+
+    // Rounding Rule: drop decimals and floor to nearest 10 (e.g. 1297 -> 1290, 2596.92 -> 2590)
+    function roundCustomerPrice(raw) {
+      if (!raw || raw <= 0) return 0;
+      const integerPart = Math.floor(raw);
+      return Math.floor(integerPart / 10) * 10;
+    }
+
+    // =========================================================================
+    // 4. NORMALIZATION, EQUIVALENCES & MATCHING ENGINE
+    // =========================================================================
+    const EQUIV_GROUPS_BOTH = [
+      ['note 10 4g', 'note 10s', 'note 10'],
+      ['note 11', 'note 11s'],
+      ['a30', 'a50', 'a50s'],
+      ['a6 plus', 'a605'],
+      ['a06', 'a065'],
+      ['note 9s', 'note 9 pro'],
+      ['9a', '9c', '10a', 'redmi 9a', 'redmi 9c', 'redmi 10a'],
+      ['note 10 5g', 'm3 pro'],
+      ['note 11 5g', 'm4 pro', 'm4 pro 5g'],
+      ['a1 plus', 'a2 plus'],
+      ['10c', 'poco c40', 'redmi 10c'],
+      ['12c', 'redmi 12c', 'poco c55'],
+      ['13c', 'poco c65'],
+      ['14c', 'poco c75'],
+      ['redmi a3', 'poco c61'],
+      ['redmi a5', 'redmi a51', 'poco c71'],
+      ['poco x3', 'poco x3 pro'],
+      ['note 13 pro 4g', 'note 14s'],
+      ['redmi 9t', 'poco m3', '9t'],
+      ['a02s', 'a03s', 'a035'],
+      ['a13', 'a135', 'a137']
+    ];
+
+    const EQUIV_GROUPS_NF_ONLY = [
+      ['note 11 pro plus', 'note 11 pro'],
+      ['note 13 4g', 'note 14 4g', 'note 13', 'note 14'],
+      ['note 10 pro', 'note 11 pro', 'note 12 pro']
+    ];
+
+    function normalizeQueryText(rawLine) {
+      let s = String(rawLine || '').toLowerCase().trim();
+      // Remove bullets, Persian/Arabic numbers to English
+      const persianDigits = '۰۱۲۳۴۵۶۷۸۹';
+      const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+      s = s.replace(/[۰-۹]/g, d => String(persianDigits.indexOf(d)));
+      s = s.replace(/[٠-٩]/g, d => String(arabicDigits.indexOf(d)));
+      s = s.replace(/^[\-\*\•\+\d\.\)\s]+(?=[a-zA-Zآ-ی])/, '');
+
+      // Persian/Finglish terms -> canonical tokens
+      s = s.replace(/با\s*فریم|with\s*frame|w\/t\/f|w\/f|\+f/g, ' wf ');
+      s = s.replace(/بدون\s*فریم|بی\s*فریم|no\s*frame|\bwt\b/g, ' nf ');
+      s = s.replace(/service\s*pack|شرکتی/g, ' sp ');
+      s = s.replace(/change\s*glass|چنج\s*گلس|چنج|\bch\b/g, ' cg ');
+      s = s.replace(/اورج|\bor\b/g, ' org ');
+      s = s.replace(/کپی|kopi|kopy|kupi|\bxw\b|\baaa\b/g, ' copy ');
+      s = s.replace(/second\s*hand|روکاری|rokari|rookari|rokary|rookary|rukari|rukary|\bsec\b/g, ' second ');
+      s = s.replace(/اسمبل|assamble|\basm\b/g, ' ass ');
+      s = s.replace(/نوت|\bnt\b/g, ' note ');
+      s = s.replace(/ردمی|\brm\b/g, ' redmi ');
+      s = s.replace(/شیائومی|xiaomi|\bxia\b/g, ' ');
+      s = s.replace(/پوکو/g, ' poco ');
+      s = s.replace(/سامسونگ|samsung/g, ' ');
+      s = s.replace(/آیفون|ايفون|iph/g, ' iphone ');
+      s = s.replace(/نوکیا|nokia|\bnk\b/g, ' nokia ');
+      s = s.replace(/فول\s*اچ\s*دی|full\s*hd|\bfull\b|\bhd\b/g, ' fhd ');
+
+      // iPhone shorthand rules: 11 max -> 11 pro max, 8g -> 8g, 7g p -> 7 plus
+      s = s.replace(/\b(11|12|13|14|15|16)\s*max\b/g, '$1 pro max');
+      s = s.replace(/\b7g\s*p\b/g, '7 plus');
+      s = s.replace(/\b8g\s*p\b/g, '8 plus');
+      s = s.replace(/\b6g\s*p\b/g, '6 plus');
+
+      // Normalize whitespace and slashes
+      s = s.replace(/\s+/g, ' ').trim();
+      return s;
+    }
+
+    function parseRequestSpec(rawLine) {
+      const norm = normalizeQueryText(rawLine);
+      const tokens = norm.split(/\s+/).filter(Boolean);
+
+      const hasWf = tokens.includes('wf') || tokens.includes('f');
+      const hasNf = tokens.includes('nf');
+      const wantsBlack = tokens.includes('black') || tokens.includes('b');
+      const wantsWhite = tokens.includes('white') || tokens.includes('w');
+      const wantsGold = tokens.includes('gold') || tokens.includes('g');
+      const wantsMix = tokens.includes('mix');
+      const colorFilter = wantsBlack ? 'black' : wantsWhite ? 'white' : wantsGold ? 'gold' : wantsMix ? 'mix' : null;
+
+      const wantsSmall = tokens.includes('small');
+      const wantsBig = tokens.includes('big');
+      const wantsHard = tokens.includes('hard');
+      const wantsNew = tokens.includes('new');
+
+      // Quality flags
+      const qFlags = {
+        sp: tokens.includes('sp'),
+        ic: tokens.includes('ic') || tokens.includes('oled') || tokens.includes('jc') || tokens.includes('ktx'),
+        tft: tokens.includes('tft'),
+        xje: tokens.includes('xje'),
+        ah: tokens.includes('ah'),
+        incell: tokens.includes('incell'),
+        cg: tokens.includes('cg') || tokens.includes('org'),
+        cog: tokens.includes('cog'),
+        copy: tokens.includes('copy'),
+        gx: tokens.includes('gx'),
+        fhd: tokens.includes('fhd') || tokens.includes('jk'), // jk -> fhd substitution
+        jkSubstituted: tokens.includes('jk'),
+        t20Requested: tokens.includes('t20'),
+        ass: tokens.includes('ass'),
+        second: tokens.includes('second')
+      };
+
+      const anyQualitySpecified = Object.entries(qFlags).some(([k, v]) => v && k !== 'jkSubstituted' && k !== 't20Requested');
+
+      // Model core tokens (strip modifiers)
+      const modifierSet = new Set([
+        'wf', 'f', 'nf', 'sp', 'ic', 'oled', 'jc', 'ktx', 'tft', 'xje', 'ah', 'incell',
+        'cg', 'org', 'cog', 'copy', 'gx', 'fhd', 'jk', 't20', 'ass', 'second',
+        'small', 'big', 'hard', 'new', 'black', 'b', 'white', 'w', 'gold', 'g', 'mix'
+      ]);
+      const modelTokens = tokens.filter(t => !modifierSet.has(t));
+      const modelText = modelTokens.join(' ');
+
+      return {
+        raw: rawLine,
+        norm,
+        tokens,
+        modelTokens,
+        modelText,
+        hasWf,
+        hasNf,
+        colorFilter,
+        wantsSmall,
+        wantsBig,
+        wantsHard,
+        wantsNew,
+        qFlags,
+        anyQualitySpecified
+      };
+    }
+
+    function expandModelAliases(modelText, isWf) {
+      const variants = new Set([modelText]);
+      const clean = modelText.replace(/\b(iphone|nokia|redmi|poco|realme|vocal|tablet)\b/g, '').replace(/\s+/g, ' ').trim();
+      if (clean) variants.add(clean);
+
+      // A01 strict separation rule: a01 b / big / m / a015 m != a01 f / small / s
+      for (const grp of EQUIV_GROUPS_BOTH) {
+        if (grp.some(g => modelText === g || clean === g)) {
+          grp.forEach(g => variants.add(g));
+        }
+      }
+      if (!isWf) {
+        for (const grp of EQUIV_GROUPS_NF_ONLY) {
+          if (grp.some(g => modelText === g || clean === g)) {
+            grp.forEach(g => variants.add(g));
+          }
+        }
+      }
+      // Note 9t vs 9t (rm 9t = redmi 9t, NOT note 9t)
+      if (modelText.includes('note 9t')) {
+        variants.delete('9t');
+        variants.delete('redmi 9t');
+        variants.delete('poco m3');
+      }
+      if (modelText.includes('mi 9t')) {
+        variants.delete('9t');
+        variants.delete('redmi 9t');
+      }
+      return Array.from(variants).filter(Boolean);
+    }
+
+    function itemMatchesModel(item, aliasList) {
+      const nameLow = item.name.toLowerCase();
+      // Split slash-grouped model names before quality suffixes
+      const parts = nameLow.split(/[\/\s]+/);
+      return aliasList.some(alias => {
+        const aTokens = alias.split(/\s+/).filter(Boolean);
+        if (aTokens.length === 0) return false;
+        // Ensure exact token sequence or slash-token presence (avoid 'a1' matching 'a15', or 'a5' matching 'a51')
+        const normalizedName = ' ' + nameLow.replace(/\//g, ' / ') + ' ';
+        const escaped = aTokens.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s\\/]+');
+        const re = new RegExp(`(?:^|[\\s\\/])${escaped}(?:$|[\\s\\/])`, 'i');
+        if (re.test(normalizedName)) return true;
+
+        // Check if alias is single number like '105' matching 'n105'
+        if (aTokens.length === 1 && /^\d{3,4}$/.test(aTokens[0])) {
+          const nRe = new RegExp(`(?:^|\\s)n?${aTokens[0]}(?:\\s|\\/|$)`, 'i');
+          return nRe.test(nameLow);
+        }
+        return false;
+      });
+    }
+
+    function itemMatchesQualityAndFrame(item, spec) {
+      const n = item.name.toLowerCase();
+      const isItemWf = /\bwf\b|\bw\/f\b/.test(n);
+      const isItemTft = item.cat === 'samsung tft' || /\btft\b|\bxje\b|\bah\b/.test(n);
+      const isItemIncell = item.cat === 'samsung incell' || item.cat === 'xiaomi incell' || /\bincell\b/.test(n);
+      const isItemIc = item.cat === 'samsung oled ic' || item.cat === 'oled xiomi' || /\bic\b|\boled\b|\bjc\b|\bktx\b/.test(n);
+      const isItemSp = item.cat.includes('sp') || item.cat === 'samsung amoled' || /\bsp\b/.test(n);
+      const isItemCg = item.cat === 'iphone org cg' || item.cat === 'samsung org' || item.cat === 'xiaomi org' || /\bcg\b|\borg\b/.test(n);
+      const isItemCopy = /\bcopy\b/.test(n);
+      const isItemGx = /\bgx\b/.test(n);
+      const isItemFhd = /\bfhd\b/.test(n);
+      const isItemAss = /\bass\b/.test(n);
+
+      // Blocked exclusion (a135 new)
+      if (item.blocked) return false;
+
+      // Color rule
+      if (spec.colorFilter) {
+        if (!n.includes(spec.colorFilter)) return false;
+      }
+
+      // Frame rule:
+      // Samsung Incell and TFT are WF by default even if customer didn't write wf
+      const defaultIsWfForSamsungQuality = (isItemTft || isItemIncell) && item.cat.startsWith('samsung');
+      if (spec.hasWf) {
+        if (!isItemWf) return false;
+      } else if (spec.hasNf) {
+        if (isItemWf) return false;
+      } else {
+        // Frame not specified: default is NF unless item is Samsung TFT/Incell (which are wf by default) or only wf exists in quality?
+        // Wait: rule says "اگر در درخواست مشتری به با فریم اشاره نشد، پیش‌فرض بدون فریم است" and "تمامی ال‌سی‌دی‌های Incell و TFT سامسونگ به صورت پیش‌فرض با فریم (wf) هستند."
+        // Also Samsung OLED IC in قیمت.pdf all have `wf`! If customer writes `a51 ic small` or `a51 ic small wf`, let's allow `wf` if no `nf` version exists in that quality, while strictly preferring `nf` when both exist!
+      }
+
+      // Quality filter
+      const q = spec.qFlags;
+      if (q.t20Requested || !spec.anyQualitySpecified) {
+        // Match all qualities (frame preference handled later)
+        return true;
+      }
+
+      if (q.ic) {
+        if (!isItemIc) return false;
+        // IC small vs big rule
+        if (spec.wantsSmall) {
+          return n.includes('small');
+        }
+        // Default big: exclude 'small' unless customer explicitly asked small
+        if (n.includes('small')) return false;
+        return true;
+      }
+      if (q.tft) return isItemTft;
+      if (q.xje) return n.includes('xje');
+      if (q.ah) return n.includes('ah');
+      if (q.incell) return isItemIncell;
+      if (q.sp) return isItemSp;
+      if (q.cg) return isItemCg;
+      if (q.cog) return isItemCg || isItemCopy;
+      if (q.copy) return isItemCopy;
+      if (q.gx) {
+        if (!isItemGx) return false;
+        if (spec.wantsHard) return n.includes('hard');
+        return !n.includes('hard'); // GX default = GX New
+      }
+      if (q.fhd) return isItemFhd;
+      if (q.ass) return isItemAss;
+
+      return true;
+    }
+
+    function resolveLineMatches(rawLine) {
+      const spec = parseRequestSpec(rawLine);
+      if (!spec.modelText) return { spec, matches: [], status: 'empty', note: '' };
+
+      // Check for A01 strict model guard
+      const isA01 = /\ba01\b|\ba015\b/.test(spec.modelText);
+      const a01SmallGroup = spec.wantsSmall || /\bf\b|\bs\b|\ba01f\b/.test(spec.norm);
+      const a01BigGroup = spec.wantsBig || /\bb\b|\bm\b|\ba01m\b/.test(spec.norm);
+
+      const aliases = expandModelAliases(spec.modelText, spec.hasWf);
+      const modelCandidates = appState.catalog.filter(item => {
+        if (item.blocked) return false;
+        if (!itemMatchesModel(item, aliases)) return false;
+        if (isA01) {
+          const nm = item.name.toLowerCase();
+          if (a01SmallGroup && (/\ba01m\b|\ba01 b\b|\bbig\b/.test(nm))) return false;
+          if (a01BigGroup && (/\ba01f\b|\ba01 f\b|\bsmall\b/.test(nm))) return false;
+        }
+        return true;
+      });
+
+      if (modelCandidates.length === 0) {
+        return { spec, matches: [], status: 'not_found', note: 'مدل در لیست انبار یافت نشد' };
+      }
+
+      // Filter by quality + frame
+      let matched = modelCandidates.filter(item => itemMatchesQualityAndFrame(item, spec));
+      let substituted = false;
+      let note = '';
+
+      // Frame preference when customer did not specify wf or nf
+      if (!spec.hasWf && !spec.hasNf && matched.length > 0) {
+        const nfOrSamsungDefaultWf = matched.filter(m => {
+          const nm = m.name.toLowerCase();
+          const isWf = /\bwf\b|\bw\/f\b/.test(nm);
+          if (!isWf) return true;
+          return m.cat === 'samsung tft' || m.cat === 'samsung incell';
+        });
+        if (nfOrSamsungDefaultWf.length > 0 && !spec.qFlags.ic) {
+          matched = nfOrSamsungDefaultWf;
+        }
+      }
+
+      // Quality substitution if requested quality had 0 in-stock items, check other in-stock qualities of same model
+      let inStockMatches = matched.filter(m => Number(m.stock) > 0);
+
+      if (inStockMatches.length === 0 && spec.anyQualitySpecified && !spec.colorFilter) {
+        const fallbackInStock = modelCandidates.filter(m => {
+          if (Number(m.stock) <= 0) return false;
+          if (spec.hasWf && !/\bwf\b/.test(m.name.toLowerCase())) return false;
+          if (spec.hasNf && /\bwf\b/.test(m.name.toLowerCase())) return false;
+          return true;
+        });
+        if (fallbackInStock.length > 0) {
+          inStockMatches = fallbackInStock;
+          substituted = true;
+          note = 'کیفیت درخواستی ناموجود؛ کیفیت جایگزین موجود ارائه شد';
+        }
+      }
+
+      if (spec.qFlags.jkSubstituted && inStockMatches.length > 0) {
+        note = 'جایگزین jk → fhd';
+      } else if (spec.qFlags.t20Requested && inStockMatches.length > 0) {
+        note = 'جایگزین t20 → کیفیت‌های موجود';
+      }
+
+      if (inStockMatches.length === 0) {
+        return { spec, matches: [], status: 'out_of_stock', note: 'موجودی صفر (حذف از خروجی)' };
+      }
+
+      return {
+        spec,
+        matches: inStockMatches,
+        status: substituted ? 'substituted' : 'ok',
+        note: note || 'موجود و قیمت‌گذاری شده'
+      };
+    }
+
+    function runQuoteEngine(mode) {
+      const textareaId = mode === 'admin' ? 'admin-customer-list' : 'customer-list-input';
+      const outputId = mode === 'admin' ? 'admin-quote-output' : 'customer-quote-output';
+      const inCountId = mode === 'admin' ? 'admin-input-count' : 'customer-input-count';
+      const outCountId = mode === 'admin' ? 'admin-output-count' : 'customer-output-count';
+
+      const textarea = document.getElementById(textareaId);
+      const outputEl = document.getElementById(outputId);
+      const inCountEl = document.getElementById(inCountId);
+      const outCountEl = document.getElementById(outCountId);
+      if (!textarea || !outputEl) return;
+
+      const text = textarea.value || '';
+      if (mode === 'admin') appState.adminQuery = text;
+      else appState.customerQuery = text;
+      saveStateDebounced();
+
+      const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+      if (inCountEl) inCountEl.textContent = `${toPersianDigits(lines.length)} سطر در لیست`;
+
+      if (lines.length === 0) {
+        lastOutputs[mode] = '';
+        outputEl.innerHTML = `<div class="output-empty"><span>لیست مدل‌ها را وارد کنید.</span><span class="label">اقلام ناموجود به‌طور خودکار حذف می‌شوند.</span></div>`;
+        if (outCountEl) outCountEl.textContent = `۰ قلم موجود`;
+        if (mode === 'admin') renderAuditTable([]);
+        return;
+      }
+
+      const seenNames = new Set();
+      const finalLines = [];
+      const auditRows = [];
+
+      for (const line of lines) {
+        const res = resolveLineMatches(line);
+        if (res.matches.length === 0) {
+          auditRows.push({
+            req: line,
+            matchedName: '—',
+            status: res.status,
+            note: res.note,
+            stock: 0,
+            raw: 0,
+            rounded: 0
+          });
+          continue;
+        }
+
+        for (const item of res.matches) {
+          const key = item.name.toLowerCase();
+          if (seenNames.has(key)) continue;
+          seenNames.add(key);
+
+          const rawPrice = computeRawSellingPrice(item);
+          const rounded = roundCustomerPrice(rawPrice);
+          const formattedLine = rounded > 0 ? `${item.name} ${rounded}` : `${item.name}`;
+          finalLines.push(formattedLine);
+
+          auditRows.push({
+            req: line,
+            matchedName: item.name,
+            status: res.status,
+            note: rounded === 0 ? 'ثبت نام مدل بدون قیمت (طبق استثنا)' : res.note,
+            stock: item.stock,
+            raw: rawPrice,
+            rounded
+          });
+        }
+      }
+
+      const outputText = finalLines.join('\n');
+      lastOutputs[mode] = outputText;
+
+      if (finalLines.length === 0) {
+        outputEl.innerHTML = `<div class="output-empty"><span>مورد موجودی برای اقلام واردشده یافت نشد.</span><span class="label">اقلام ناموجود طبق قانون در خروجی نمایش داده نمی‌شوند.</span></div>`;
+      } else {
+        outputEl.textContent = outputText;
+      }
+
+      if (outCountEl) {
+        outCountEl.textContent = `${toPersianDigits(finalLines.length)} قلم آماده ارسال`;
+      }
+
+      if (mode === 'admin') {
+        renderAuditTable(auditRows);
+      }
+    }
+
+    function renderAuditTable(rows) {
+      const tbody = document.getElementById('audit-table-body');
+      const badge = document.getElementById('audit-summary-badge');
+      if (!tbody) return;
+
+      const omittedCount = rows.filter(r => r.stock <= 0).length;
+      if (badge) {
+        badge.textContent = omittedCount > 0
+          ? `${toPersianDigits(rows.length)} ردیف · ${toPersianDigits(omittedCount)} حذف‌شده`
+          : `${toPersianDigits(rows.length)} ردیف بررسی‌شده`;
+      }
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="label" style="text-align: center;">موردی برای نمایش وجود ندارد.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        let statusTag = `<span class="tag">${escapeHtml(r.note)}</span>`;
+        if (r.status === 'out_of_stock' || r.status === 'not_found') {
+          statusTag = `<span class="tag tag-error">${escapeHtml(r.note)}</span>`;
+        } else if (r.status === 'substituted') {
+          statusTag = `<span class="tag tag-warn">${escapeHtml(r.note)}</span>`;
+        }
+        return `
+          <tr>
+            <td class="num-cell">${escapeHtml(r.req)}</td>
+            <td class="num-cell">${escapeHtml(r.matchedName)}</td>
+            <td>${statusTag}</td>
+            <td class="num-cell">${r.stock > 0 ? r.stock : '0'}</td>
+            <td class="num-cell">${r.raw > 0 ? r.raw.toFixed(2) : '—'}</td>
+            <td class="num-cell" style="font-weight: 600;">${r.rounded > 0 ? r.rounded : (r.stock > 0 ? 'بدون قیمت' : 'حذف')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. INVENTORY UPLOAD & PARSER
+    // =========================================================================
+    function triggerFileInput() {
+      const inp = document.getElementById('inv-file-input');
+      if (inp) inp.click();
+    }
+
+    function handleDropzoneKey(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerFileInput();
+      }
+    }
+
+    function setupDropzone() {
+      const dz = document.getElementById('dropzone');
+      if (!dz) return;
+
+      dz.addEventListener('dragover', e => {
+        e.preventDefault();
+        dz.classList.add('is-dragover');
+      });
+      dz.addEventListener('dragleave', () => {
+        dz.classList.remove('is-dragover');
+      });
+      dz.addEventListener('drop', e => {
+        e.preventDefault();
+        dz.classList.remove('is-dragover');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          handleInventoryFile(e.dataTransfer.files);
+        }
+      });
+    }
+
+    function handleInventoryFile(files) {
+      if (!files || files.length === 0) return;
+      const file = files[0];
+      const statusEl = document.getElementById('inv-upload-status');
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const content = evt.target && evt.target.result ? String(evt.target.result) : '';
+        const parsedCount = parseAndMergeInventoryText(content, file.name);
+        if (statusEl) {
+          if (parsedCount > 0) {
+            statusEl.className = 'inline-msg';
+            statusEl.textContent = `فایل «${file.name}» با موفقیت پردازش شد (${toPersianDigits(parsedCount)} ردیف به‌روزرسانی شد).`;
+          } else {
+            statusEl.className = 'inline-msg is-error';
+            statusEl.textContent = `ردیف معتبری در فایل یافت نشد. فرمت پیشنهادی: مدل، موجودی، قیمت (هر کالا در یک سطر).`;
+          }
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function togglePasteInventory() {
+      const drawer = document.getElementById('paste-inv-drawer');
+      if (drawer) drawer.classList.toggle('hidden');
+    }
+
+    function importPastedInventory() {
+      const ta = document.getElementById('inv-paste-textarea');
+      const statusEl = document.getElementById('inv-upload-status');
+      if (!ta) return;
+      const count = parseAndMergeInventoryText(ta.value, `لیست چسبانده‌شده`);
+      if (statusEl) {
+        if (count > 0) {
+          statusEl.className = 'inline-msg';
+          statusEl.textContent = `${toPersianDigits(count)} ردیف از متن جدول با موفقیت اعمال شد.`;
+          togglePasteInventory();
+        } else {
+          statusEl.className = 'inline-msg is-error';
+          statusEl.textContent = `ساختار سطرها قابل تشخیص نبود. نمونه: a51 ic small wf, 12, 4785`;
+        }
+      }
+    }
+
+    function parseAndMergeInventoryText(rawText, sourceLabel) {
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) return 0;
+
+      const parsedItems = [];
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        // Skip header rows
+        if (/^(model|name|مدل|نام|کالا)/i.test(line)) continue;
+        // Split by tab, comma, or semicolon
+        const cols = line.split(/[\t,;]+/).map(c => c.trim()).filter(Boolean);
+        if (cols.length < 2) continue;
+
+        const name = cols[0].toLowerCase();
+        const stockNum = parseFloat(cols[1].replace(/,/g, ''));
+        if (isNaN(stockNum)) continue;
+
+        const priceNum = cols[2] ? parseFloat(cols[2].replace(/,/g, '')) : NaN;
+        const curCol = cols[3] ? cols[3].toUpperCase() : '';
+
+        parsedItems.push({
+          name,
+          stock: Math.max(0, Math.floor(stockNum)),
+          price: isNaN(priceNum) ? null : priceNum,
+          cur: curCol === 'RMB' || curCol === 'AED' ? curCol : 'TMN'
+        });
+      }
+
+      if (parsedItems.length === 0) return 0;
+
+      // Update existing catalog items or add new ones
+      for (const p of parsedItems) {
+        const existing = appState.catalog.find(c => c.name.toLowerCase() === p.name);
+        if (existing) {
+          existing.stock = p.stock;
+          if (p.price !== null && p.price > 0) {
+            if (p.cur === 'RMB' || p.cur === 'AED') {
+              existing.cur = p.cur;
+              existing.baseUnit = p.price;
+              const r = p.cur === 'AED' ? BASE_AED_RATE : BASE_RMB_RATE;
+              existing.baseBuy = p.price * r + 200;
+              existing.baseSell = existing.baseBuy * 1.15;
+            } else {
+              existing.cur = 'TMN';
+              existing.baseSell = p.price;
+            }
+          }
+        } else {
+          appState.catalog.unshift({
+            id: 'custom-' + Math.random().toString(36).slice(2, 8),
+            name: p.name,
+            cat: 'آپلودی انبار',
+            cur: p.cur,
+            baseUnit: p.cur === 'TMN' ? 0 : (p.price || 0),
+            baseBuy: p.cur === 'TMN' ? 0 : ((p.price || 0) * (p.cur === 'AED' ? BASE_AED_RATE : BASE_RMB_RATE) + 200),
+            baseSell: p.cur === 'TMN' ? (p.price || 0) : ((p.price || 0) * (p.cur === 'AED' ? BASE_AED_RATE : BASE_RMB_RATE) + 200) * 1.15,
+            stock: p.stock
+          });
+        }
+      }
+
+      appState.lastUploadLabel = sourceLabel;
+      updateInventorySummaryUI();
+      renderInventoryTable();
+      runQuoteEngine('admin');
+      runQuoteEngine('customer');
+      saveState();
+      return parsedItems.length;
+    }
+
+    function downloadSampleCsv() {
+      const header = `model,stock,price,currency\n`;
+      const rows = appState.catalog.slice(0, 20).map(item => {
+        const p = roundCustomerPrice(computeRawSellingPrice(item));
+        return `${item.name},${item.stock},${p > 0 ? p : 0},TMN`;
+      }).join('\n');
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: header + rows,
+          contentType: 'text/csv',
+          encoding: 'UTF-8',
+          filename: 'sample_inventory.csv'
+        });
+      }
+    }
+
+    // =========================================================================
+    // 6. EXCHANGE RATES & INVENTORY TABLE MANAGEMENT
+    // =========================================================================
+    function onExchangeRateChange() {
+      const rmbEl = document.getElementById('input-rmb-rate');
+      const aedEl = document.getElementById('input-aed-rate');
+      if (!rmbEl || !aedEl) return;
+
+      const rmbVal = parseFloat(rmbEl.value);
+      const aedVal = parseFloat(aedEl.value);
+      if (!isNaN(rmbVal) && rmbVal > 0) appState.rmbRate = rmbVal;
+      if (!isNaN(aedVal) && aedVal > 0) appState.aedRate = aedVal;
+
+      updateRatesStatusTag();
+      renderInventoryTable();
+      runQuoteEngine('admin');
+      runQuoteEngine('customer');
+      saveStateDebounced();
+    }
+
+    function resetRatesToBaseline() {
+      appState.rmbRate = BASE_RMB_RATE;
+      appState.aedRate = BASE_AED_RATE;
+      const rmbEl = document.getElementById('input-rmb-rate');
+      const aedEl = document.getElementById('input-aed-rate');
+      if (rmbEl) rmbEl.value = BASE_RMB_RATE;
+      if (aedEl) aedEl.value = BASE_AED_RATE;
+      onExchangeRateChange();
+    }
+
+    function updateRatesStatusTag() {
+      const tag = document.getElementById('rates-status-tag');
+      if (!tag) return;
+      const isBase = Number(appState.rmbRate) === BASE_RMB_RATE && Number(appState.aedRate) === BASE_AED_RATE;
+      if (isBase) {
+        tag.className = 'tag tag-slate';
+        tag.textContent = `نرخ مرجع فایل`;
+      } else {
+        tag.className = 'tag';
+        tag.textContent = `بروزرسانی با نرخ روز`;
+      }
+    }
+
+    function updateInventorySummaryUI() {
+      const tag = document.getElementById('inv-summary-tag');
+      if (!tag) return;
+      const total = appState.catalog.filter(c => !c.blocked).length;
+      const inStock = appState.catalog.filter(c => !c.blocked && Number(c.stock) > 0).length;
+      tag.textContent = `${toPersianDigits(inStock)} موجود از ${toPersianDigits(total)} قلم`;
+    }
+
+    function renderInventoryTable() {
+      const tbody = document.getElementById('inv-table-body');
+      const searchEl = document.getElementById('inv-search-input');
+      const filterEl = document.getElementById('inv-filter-stock');
+      if (!tbody) return;
+
+      const q = (searchEl ? searchEl.value : '').toLowerCase().trim();
+      const filter = filterEl ? filterEl.value : 'all';
+
+      const filtered = appState.catalog.filter(item => {
+        if (item.blocked) return false;
+        if (q && !item.name.toLowerCase().includes(q) && !item.cat.toLowerCase().includes(q)) return false;
+        if (filter === 'instock' && Number(item.stock) <= 0) return false;
+        if (filter === 'out' && Number(item.stock) > 0) return false;
+        return true;
+      });
+
+      tbody.innerHTML = filtered.slice(0, 140).map(item => {
+        const raw = computeRawSellingPrice(item);
+        const rounded = roundCustomerPrice(raw);
+        return `
+          <tr>
+            <td class="num-cell">${escapeHtml(item.name)}</td>
+            <td class="label">${escapeHtml(item.cat)}</td>
+            <td class="num-cell">${escapeHtml(item.cur)}</td>
+            <td class="num-cell">${item.cur === 'TMN' ? '—' : item.baseUnit}</td>
+            <td class="num-cell">${raw > 0 ? raw.toFixed(1) : 'بدون قیمت'}</td>
+            <td class="num-cell" style="font-weight: 600;">${rounded > 0 ? rounded : '—'}</td>
+            <td>
+              <input type="number" class="stock-toggle-input" min="0" value="${item.stock}" aria-label="موجودی ${escapeHtml(item.name)}" onchange="updateItemStock('${item.id}', this.value)">
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateItemStock(id, val) {
+      const item = appState.catalog.find(c => c.id === id);
+      if (!item) return;
+      const num = parseInt(val, 10);
+      item.stock = isNaN(num) || num < 0 ? 0 : num;
+      updateInventorySummaryUI();
+      runQuoteEngine('admin');
+      runQuoteEngine('customer');
+      saveStateDebounced();
+    }
+
+    function resetCatalogToDefault(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `کلیک مجدد برای بازنشانی`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = `بازنشانی انبار پیش‌فرض`;
+      }
+      appState.catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+      updateInventorySummaryUI();
+      renderInventoryTable();
+      runQuoteEngine('admin');
+      runQuoteEngine('customer');
+      saveState();
+    }
+
+    // =========================================================================
+    // 7. AUTHENTICATION, NAVIGATION & UI ACTIONS
+    // =========================================================================
+    function applyRoleView() {
+      const vAuth = document.getElementById('view-auth');
+      const vAdmin = document.getElementById('view-admin');
+      const vCust = document.getElementById('view-customer');
+      const badge = document.getElementById('role-badge');
+      const btnToCust = document.getElementById('btn-switch-to-customer');
+      const btnToAdmin = document.getElementById('btn-switch-to-admin');
+      const btnLogout = document.getElementById('btn-logout');
+
+      if (!vAuth || !vAdmin || !vCust) return;
+
+      vAuth.classList.add('hidden');
+      vAdmin.classList.add('hidden');
+      vCust.classList.add('hidden');
+      if (badge) badge.classList.add('hidden');
+      if (btnToCust) btnToCust.classList.add('hidden');
+      if (btnToAdmin) btnToAdmin.classList.add('hidden');
+      if (btnLogout) btnLogout.classList.add('hidden');
+
+      if (appState.role === 'admin') {
+        vAdmin.classList.remove('hidden');
+        if (badge) {
+          badge.classList.remove('hidden');
+          badge.className = 'tag tag-slate';
+          badge.textContent = `پنل همکار (ادمین)`;
+        }
+        if (btnToCust) btnToCust.classList.remove('hidden');
+        if (btnLogout) btnLogout.classList.remove('hidden');
+        runQuoteEngine('admin');
+      } else if (appState.role === 'customer') {
+        vCust.classList.remove('hidden');
+        if (badge) {
+          badge.classList.remove('hidden');
+          badge.className = 'tag';
+          badge.textContent = `پنل استعلام مشتری`;
+        }
+        if (btnToAdmin) btnToAdmin.classList.remove('hidden');
+        if (btnLogout) btnLogout.classList.remove('hidden');
+        runQuoteEngine('customer');
+      } else {
+        vAuth.classList.remove('hidden');
+      }
+    }
+
+    function enterCustomerPortal() {
+      appState.role = 'customer';
+      applyRoleView();
+      saveState();
+    }
+
+    function handleAdminLogin(e) {
+      if (e) e.preventDefault();
+      const inp = document.getElementById('admin-pin-input');
+      const errEl = document.getElementById('auth-error-msg');
+      if (!inp) return;
+      const entered = inp.value.trim();
+      if (entered === appState.adminPin) {
+        if (errEl) errEl.textContent = '';
+        inp.value = '';
+        appState.role = 'admin';
+        applyRoleView();
+        saveState();
+      } else {
+        if (errEl) errEl.textContent = `رمز عبور اشتباه است. رمز پیش‌فرض 1234 می‌باشد.`;
+      }
+    }
+
+    function switchToCustomerMode() {
+      appState.role = 'customer';
+      applyRoleView();
+      saveState();
+    }
+
+    function openAdminGate() {
+      appState.role = 'auth';
+      applyRoleView();
+      const inp = document.getElementById('admin-pin-input');
+      if (inp) inp.focus();
+      saveState();
+    }
+
+    function logoutRole() {
+      appState.role = 'auth';
+      applyRoleView();
+      saveState();
+    }
+
+    function saveNewAdminPin() {
+      const inp = document.getElementById('new-admin-pin');
+      const msg = document.getElementById('pin-save-msg');
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (val.length < 3) {
+        if (msg) {
+          msg.className = 'inline-msg is-error';
+          msg.textContent = `رمز باید حداقل ۳ کاراکتر باشد.`;
+        }
+        return;
+      }
+      appState.adminPin = val;
+      inp.value = '';
+      if (msg) {
+        msg.className = 'inline-msg';
+        msg.textContent = `رمز جدید ثبت شد.`;
+      }
+      saveState();
+    }
+
+    function toggleAuditDrawer() {
+      auditOpen = !auditOpen;
+      const body = document.getElementById('audit-drawer-body');
+      const btn = document.getElementById('audit-drawer-btn');
+      if (body) body.classList.toggle('hidden', !auditOpen);
+      if (btn) btn.setAttribute('aria-expanded', String(auditOpen));
+    }
+
+    function toggleInventoryDrawer() {
+      invDrawerOpen = !invDrawerOpen;
+      const body = document.getElementById('inv-drawer-body');
+      const lbl = document.getElementById('inv-drawer-toggle-label');
+      const btn = document.getElementById('inv-drawer-btn');
+      if (body) body.classList.toggle('hidden', !invDrawerOpen);
+      if (lbl) lbl.textContent = invDrawerOpen ? `بستن جدول` : `باز کردن جدول`;
+      if (btn) btn.setAttribute('aria-expanded', String(invDrawerOpen));
+      if (invDrawerOpen) renderInventoryTable();
+    }
+
+    function loadSampleQuery(mode, preset) {
+      const samples = {
+        mixed: `a51 ic small wf\n11 max gx\nnote 10s nf\na30s tft\na135\npoco c55 wf\na54 sp wf\nnokia 105\na226 wf`,
+        iphone: `11 max gx\n11 max gx hard\n11 jk\n12 pro max cg\n7g p cg\n8g cg`,
+        xiaomi: `note 10s jc\nnote 13 4g ktx\npoco c65 wf\na30s incell\na15 tft\na51 ic`
+      };
+      const id = mode === 'admin' ? 'admin-customer-list' : 'customer-list-input';
+      const ta = document.getElementById(id);
+      if (!ta) return;
+      ta.value = samples[preset] || samples.mixed;
+      runQuoteEngine(mode);
+    }
+
+    function clearQuery(mode) {
+      const id = mode === 'admin' ? 'admin-customer-list' : 'customer-list-input';
+      const ta = document.getElementById(id);
+      if (!ta) return;
+      ta.value = '';
+      runQuoteEngine(mode);
+    }
+
+    function copyOutput(mode) {
+      const text = lastOutputs[mode] || '';
+      const msgEl = document.getElementById(mode === 'admin' ? 'admin-copy-msg' : 'customer-copy-msg');
+      if (!text) {
+        if (msgEl) {
+          msgEl.className = 'inline-msg is-error';
+          msgEl.textContent = `خروجی فعالی برای کپی کردن وجود ندارد.`;
+        }
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          if (msgEl) {
+            msgEl.className = 'inline-msg';
+            msgEl.textContent = `لیست قیمت در کلیپ‌بورد کپی شد.`;
+          }
+        }).catch(() => fallbackCopy(text, msgEl));
+      } else {
+        fallbackCopy(text, msgEl);
+      }
+    }
+
+    function fallbackCopy(text, msgEl) {
+      const helper = document.createElement('textarea');
+      helper.value = text;
+      helper.style.position = 'fixed';
+      helper.style.opacity = '0';
+      document.body.appendChild(helper);
+      helper.select();
+      try {
+        document.execCommand('copy');
+        if (msgEl) {
+          msgEl.className = 'inline-msg';
+          msgEl.textContent = `لیست قیمت کپی شد.`;
+        }
+      } catch (err) {
+        if (msgEl) {
+          msgEl.className = 'inline-msg is-error';
+          msgEl.textContent = `لطفاً متن خروجی را به‌صورت دستی کپی کنید.`;
+        }
+      }
+      document.body.removeChild(helper);
+    }
+
+    function exportOutputTxt(mode) {
+      const text = lastOutputs[mode] || '';
+      const msgEl = document.getElementById(mode === 'admin' ? 'admin-copy-msg' : 'customer-copy-msg');
+      if (!text) {
+        if (msgEl) {
+          msgEl.className = 'inline-msg is-error';
+          msgEl.textContent = `ابتدا لیست مدل‌ها را وارد کنید تا خروجی آماده دانلود شود.`;
+        }
+        return;
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: text,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'lcd-price-quote.txt'
+        });
+      }
+    }
+
+    // =========================================================================
+    // 8. HELPERS & PERSISTENCE SHIM
+    // =========================================================================
+    function toPersianDigits(num) {
+      const map = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+      return String(num).replace(/\d/g, d => map[Number(d)]);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let saveTimer = null;
+    function saveStateDebounced() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveState, 300);
+    }
+
+    async function saveState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      try {
+        await window.notebookAppApi.setAppState({
+          role: appState.role,
+          adminPin: appState.adminPin,
+          rmbRate: appState.rmbRate,
+          aedRate: appState.aedRate,
+          catalog: appState.catalog,
+          adminQuery: appState.adminQuery,
+          customerQuery: appState.customerQuery,
+          lastUploadLabel: appState.lastUploadLabel
+        });
+      } catch (err) {
+        // Ignore transient persistence errors
+      }
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.role) appState.role = saved.role;
+            if (saved.adminPin) appState.adminPin = saved.adminPin;
+            if (typeof saved.rmbRate === 'number' && saved.rmbRate > 0) appState.rmbRate = saved.rmbRate;
+            if (typeof saved.aedRate === 'number' && saved.aedRate > 0) appState.aedRate = saved.aedRate;
+            if (Array.isArray(saved.catalog) && saved.catalog.length > 0) appState.catalog = saved.catalog;
+            if (typeof saved.adminQuery === 'string') appState.adminQuery = saved.adminQuery;
+            if (typeof saved.customerQuery === 'string') appState.customerQuery = saved.customerQuery;
+            if (saved.lastUploadLabel) appState.lastUploadLabel = saved.lastUploadLabel;
+          }
+        }
+      } catch (err) {
+        // Fall back to defaults
+      }
+
+      const rmbEl = document.getElementById('input-rmb-rate');
+      const aedEl = document.getElementById('input-aed-rate');
+      const adminTa = document.getElementById('admin-customer-list');
+      const custTa = document.getElementById('customer-list-input');
+
+      if (rmbEl) rmbEl.value = appState.rmbRate;
+      if (aedEl) aedEl.value = appState.aedRate;
+      if (adminTa) adminTa.value = appState.adminQuery;
+      if (custTa) custTa.value = appState.customerQuery;
+
+      updateRatesStatusTag();
+      updateInventorySummaryUI();
+      setupDropzone();
+      applyRoleView();
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
